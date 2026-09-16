@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Доступы{% endblock %}
+
+{% macro сторона(данные) %}
+  <td>
+    {{ данные.state }}
+    {%- if данные.expiring_soon %} <strong>истекает скоро</strong>{% endif %}
+  </td>
+  <td>{{ данные.granted_at or "—" }}</td>
+  <td>{{ данные.expires_at or "—" }}</td>
+  <td>{{ данные.last_used_at or "—" }}</td>
+{% endmacro %}
+
+{% block content %}
+  <h1>Доступы</h1>
+  <p>Всего учётных записей: {{ строки|length }}</p>
+  <p>Средства доступа здесь не показываются — ни целиком, ни частично.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th rowspan="2">Учётная запись</th>
+        <th colspan="4">Spotify</th>
+        <th colspan="4">Яндекс.Музыка</th>
+      </tr>
+      <tr>
+        <th>состояние</th><th>выдан</th><th>истекает</th><th>использован</th>
+        <th>состояние</th><th>выдан</th><th>истекает</th><th>использован</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for строка in строки %}
+        <tr>
+          <td>{{ строка.account_id }}</td>
+          {{ сторона(строка.source) }}
+          {{ сторона(строка.target) }}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

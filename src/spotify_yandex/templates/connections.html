@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Подключения{% endblock %}
+
+{% block content %}
+  <h1>Подключения</h1>
+
+  {% if причина %}<p class="объяснение">{{ причина }}</p>{% endif %}
+  <p id="письмо" class="объяснение" hidden></p>
+
+  <section>
+    <h2>Spotify <small>источник</small></h2>
+    <p>{{ источник.объяснение }}</p>
+    {% if источник.подключено %}
+      <form method="post" action="/connections/source/disconnect">
+        <button type="submit">Отключить Spotify</button>
+      </form>
+    {% else %}
+      <p><a href="/login">Войти через Spotify ещё раз</a></p>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>Яндекс.Музыка <small>приёмник</small></h2>
+    <p>{{ приёмник.объяснение }}</p>
+    {% if приёмник.подключено %}
+      <form method="post" action="/connections/target/disconnect">
+        <button type="submit">Отключить Яндекс.Музыку</button>
+      </form>
+    {% else %}
+      <p><a href="/connections/target/warning">Подключить Яндекс.Музыку</a></p>
+    {% endif %}
+  </section>
+
+  <form method="post" action="/logout"><button type="submit">Выйти</button></form>
+
+  <script>
+    fetch("/connections/target/notice")
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d["текст"]) {
+          var p = document.getElementById("письмо");
+          p.textContent = d["текст"];
+          p.hidden = false;
+        }
+      });
+  </script>
+{% endblock %}

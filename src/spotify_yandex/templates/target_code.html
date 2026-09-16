@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Код для Яндекса{% endblock %}
+
+{% block content %}
+  <h1>Введите код в Яндексе</h1>
+  <p>Не закрывайте эту страницу — она сама заметит подтверждение.</p>
+
+  <p class="код">{{ код }}</p>
+  <p><a href="{{ адрес }}" target="_blank" rel="noopener">Открыть страницу Яндекса</a></p>
+
+  <p>На экране Яндекса будет написано «Приложение Яндекс.Музыка» — так и должно
+     быть, см. <a href="/connections/target/warning">предупреждение</a>.</p>
+
+  <p id="состояние">Ждём подтверждения…</p>
+
+  <script>
+    var опрос = setInterval(function () {
+      fetch("/connections/target/status")
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d.status === "connected") {
+            clearInterval(опрос);
+            window.location = "/connections";
+          } else if (d.status === "expired") {
+            clearInterval(опрос);
+            window.location = "/connections?reason=target_expired";
+          }
+        });
+    }, 3000);
+  </script>
+{% endblock %}
