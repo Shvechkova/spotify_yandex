@@ -24,7 +24,7 @@ FULL_ENV: dict[str, str] = {
     "ENCRYPTION_KEY": "sVJ0mEwqQ0kY7oEt3P2s0vJiG5nO0y1rXk3s0hQ9c4A=",
     "SESSION_SECRET": "секрет-сессии-для-тестов",
     "SPOTIFY_CLIENT_ID": "spotify-app-id",
-    "SPOTIFY_REDIRECT_URI": "http://localhost:8000/login/callback",
+    "SPOTIFY_REDIRECT_URI": "http://127.0.0.1:8000/login/callback",
     "YANDEX_CLIENT_ID": "yandex-app-id",
     "YANDEX_CLIENT_SECRET": "yandex-app-secret",
 }

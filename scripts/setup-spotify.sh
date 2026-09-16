@@ -212,11 +212,11 @@ have docker || die "нет docker. Он нужен, чтобы поднять Po
 docker info >/dev/null 2>&1 || die "docker установлен, но не запущен. Запустите Docker Desktop."
 say "uv и docker на месте."
 
-if [[ ! -f .env ]]; then
-  cp .env.example .env
-  say "Создал .env из .env.example."
+if [[ ! -f "$ENV_FILE" ]]; then
+  cp .env.example "$ENV_FILE"
+  say "Создал $ENV_FILE из .env.example."
 else
-  say ".env уже есть — существующие значения сохраню."
+  say "$ENV_FILE уже есть — существующие значения сохраню."
 fi
 
 DB_URL=$(env_value DATABASE_URL)

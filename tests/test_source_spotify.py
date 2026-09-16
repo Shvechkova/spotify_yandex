@@ -19,7 +19,7 @@ from spotify_yandex.source.port import AccessExpired
 from spotify_yandex.source.spotify import SCOPES, SpotifySource
 
 ОБЩЕЕ = AppCredentials(client_id="shared-app-id", is_own=False)
-ВОЗВРАТ = "http://localhost:8000/login/callback"
+ВОЗВРАТ = "http://127.0.0.1:8000/login/callback"
 
 
 def параметры_перехода(source: SpotifySource) -> tuple[dict, str]:
