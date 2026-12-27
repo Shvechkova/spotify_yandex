@@ -9,6 +9,26 @@ from spotify_yandex.models import Account, AccessRequest, FileLibrary, Visit, Sy
 from spotify_yandex.sync import claim, execute, now, items
 
 
+def test_file_guide_and_public_help(client):
+    home = client.get("/").text
+    upload = client.get("/import").text
+    assert 'id="help"' in home and 'href="/import#instructions"' in home
+    for page in (home, upload):
+        assert "https://www.spotify.com/account/privacy/" in page
+        assert "Account data" in page and "YourLibrary.json" in page
+        assert "ZIP" in page and "5 000" in page
+    assert 'id="instructions"' in upload and 'id="upload"' in upload
+    assert 'href="/#help"' in client.get("/access").text
+    assert "User Management" not in home
+
+
+def test_guide_available_after_login(вошедший):
+    assert "YourLibrary.json" in вошедший.get("/").text
+    page = вошедший.get("/import").text
+    assert "Account data" in page and 'type="file"' not in page
+    assert 'href="/#help"' in вошедший.get("/connections").text
+
+
 def test_visits_and_approval(client, app, db, full_env, monkeypatch):
     client.get("/?utm_source=telegram")
     client.get("/")

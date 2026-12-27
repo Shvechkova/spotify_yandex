@@ -102,6 +102,24 @@
 .deck .card h2{margin-top:7px}
 .deck .group:last-of-type{margin-bottom:18px}
 .deck .hero .cta{min-height:54px}
+.help,#instructions,#upload{scroll-margin-top:24px}
+.help{margin:48px auto 24px;max-width:980px}
+.help .pair{margin-bottom:26px}
+.help .card{display:flex;flex-direction:column;align-items:flex-start}
+.help .card h3{margin:0}
+.help .card>a{margin-top:auto}
+.deck .faq summary{display:flex;gap:14px;align-items:center;justify-content:space-between;list-style:none;line-height:1.35}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:400 25px/1 var(--face);color:var(--hot)}
+.faq[open] summary::after{content:"−"}
+.faq[open]{padding-bottom:14px}
+.faq p,.file-guide{max-width:68ch;color:var(--sub)}
+.file-guide{padding-left:1.5em}
+.file-guide li{padding-left:6px;margin-bottom:16px}
+.file-guide li::marker{font-weight:bold;color:var(--hot)}
+.file-guide strong,.file-guide code{color:var(--ink)}
+.deck .file-guide p{margin:5px 0 16px}
+.deck .hero p.meta{font-size:15px;margin-top:18px}
 .deck .narrow{max-width:680px;margin:24px auto}
 .deck .narrow h1{font-size:clamp(28px,6cqw,52px)}
 .deck .contacts{display:grid;gap:18px}

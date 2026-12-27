@@ -15,12 +15,19 @@
 {% for d in days %}
 <div class="day"><span>{{d.strftime('%d.%m')}}</span><progress aria-label="{{d}}" value="{{daily[d,'visit']}}" max="{{maximum}}"></progress><b>{{daily[d,'visit']}}</b></div>
 {% endfor %}
-<p>Ссылка для анонса</p>
+<p>Ссылка для анонса в Telegram</p>
 <code>{{origin}}/?utm_source=telegram</code>
+<p class="meta">Скопируй ссылку целиком вместе с меткой. Переходы по старым ссылкам без метки нельзя задним числом отнести к Telegram.</p>
 </section>
 <section class="card" id="requests">
 <h2>Заявки</h2>
-<p>Открой User Management в Spotify Dashboard, добавь человека по почте и только потом подтверди доступ здесь. Подтверждение обновит статус и отправит уведомление, если человек его включил.</p>
+<details class="faq"><summary>Как выдать доступ и уведомить человека?</summary>
+<ol class="file-guide">
+<li>Открой приложение Пульса в <a href="https://developer.spotify.com/dashboard" rel="noreferrer" target="_blank">Spotify Dashboard ↗</a>. В User Management проверь, есть ли место среди пяти приглашённых.</li>
+<li>Нажми Add User, укажи имя и почту Spotify из заявки. Если нужно уточнить имя, нажми на ник Telegram. Убедись, что аккаунт появился в списке.</li>
+<li>Вернись сюда и нажми «Добавлено в Spotify · открыть доступ». Это обновит статус заявки и отправит уведомление в браузер, если человек его разрешил.</li>
+<li>Если уведомления выключены, нажми на ник Telegram и отправь подготовленное сообщение. Удаление заявки не отзывает доступ в Spotify.</li>
+</ol></details>
 {% for row,email,tg in applications %}
 <article class="application">
 <small>{{row.created.astimezone(local).strftime('%d.%m · %H:%M')}}</small>
