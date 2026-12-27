@@ -4,6 +4,7 @@
 <div class="row"><h1>Заявки и статистика</h1><a href="/admin/accesses">Подключения →</a></div>
 <div class="buttons"><a class="cta" href="#requests">Заявки · {{applications|rejectattr('0.approved')|list|length}}</a><a href="https://developer.spotify.com/dashboard" rel="noreferrer" target="_blank">Spotify Dashboard ↗</a></div>
 <section class="card">
+{% if metrika_id %}<p><a href="https://metrika.yandex.ru/dashboard?id={{metrika_id}}" rel="noreferrer" target="_blank">Яндекс Метрика · посещения главной ↗</a></p>{% endif %}
 <div class="eyebrow">Сегодня · UTC+4</div>
 <div class="numbers">
 {% for key,title in [('visit','Открыли сайт'),('telegram','Из Telegram'),('login','Начали вход'),('restricted','Отказ Spotify · 403'),('success','Вошли'),('request','Оставили заявку'),('import','Загрузили список')] %}

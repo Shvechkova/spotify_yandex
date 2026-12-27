@@ -7,6 +7,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
+from spotify_yandex.admin import is_admin
 from spotify_yandex.config import Settings
 from spotify_yandex.audience import event
 from spotify_yandex.crypto import SecretBox
@@ -64,6 +65,7 @@ def login(
 ) -> RedirectResponse:
     """Отправить человека на экран согласия источника."""
     адрес = start_login(db, source, settings, secret_box)
+    request.session["admin_return"] = request.query_params.get("admin") == "1"
     event(db, request, "login")
     return RedirectResponse(адрес, status_code=303)
 
@@ -77,6 +79,7 @@ def callback(
     secret_box: SecretBox = Depends(get_secret_box),
 ) -> RedirectResponse:
     """Возврат с экрана согласия."""
+    admin_return = request.session.pop("admin_return", False)
     # Человек отказал: учётная запись не создаётся, обмен не начинается.
     if request.query_params.get("error"):
         return RedirectResponse("/?reason=denied", status_code=303)
@@ -100,6 +103,8 @@ def callback(
 
     request.session[SESSION_KEY] = str(account.id)
     event(db, request, "success")
+    if admin_return and is_admin(db, account, settings):
+        return RedirectResponse("/admin", status_code=303)
     return RedirectResponse("/connections", status_code=303)
 
 

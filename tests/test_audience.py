@@ -22,11 +22,32 @@ def test_file_guide_and_public_help(client):
     assert "User Management" not in home
 
 
+def test_metrika_guest_only(client, app):
+    app.state.templates.env.globals["metrika_id"] = 123456
+    home = client.get("/").text
+    assert "const id = 123456" in home and "if (choice === 'yes') start()" in home
+    for path in ("/access", "/import"):
+        assert "mc.yandex.ru" not in client.get(path).text
+    client.get("/login")
+    client.get("/login/callback?code=ok&state=state-1")
+    assert "mc.yandex.ru" not in client.get("/").text
+
+
 def test_guide_available_after_login(вошедший):
     assert "YourLibrary.json" in вошедший.get("/").text
     page = вошедший.get("/import").text
     assert "Account data" in page and 'type="file"' not in page
     assert 'href="/#help"' in вошедший.get("/connections").text
+
+
+def test_admin_login_returns_to_dashboard(client, app, full_env):
+    app.state.settings = load_settings(dict(full_env, ADMIN_ACCOUNT_ID="spotify-user-1"))
+    login = client.get("/admin").headers["location"]
+    assert login == "/login?admin=1"
+    assert client.get(login).status_code == 303
+    result = client.get("/login/callback?code=ok&state=state-1")
+    assert result.headers["location"] == "/admin"
+    assert client.get("/admin").status_code == 200
 
 
 def test_visits_and_approval(client, app, db, full_env, monkeypatch):
@@ -44,11 +65,14 @@ def test_visits_and_approval(client, app, db, full_env, monkeypatch):
     assert client.get("/access/status").text == "waiting"
     admin = TestClient(app, follow_redirects=False)
     assert admin.get("/access/status").text == "none"
-    admin.get("/login")
-    admin.get("/login/callback?code=ok&state=state-1")
+    admin.get("/login?admin=1")
+    assert admin.get("/login/callback?code=ok&state=state-1").headers["location"] == "/connections"
     assert admin.get("/admin").status_code == 404
     app.state.settings = load_settings(dict(full_env, ADMIN_ACCOUNT_ID="spotify-user-1"))
+    app.state.templates.env.globals["metrika_id"] = 123456
     dashboard = admin.get("/admin")
+    assert "metrika.yandex.ru/dashboard?id=123456" in dashboard.text
+    assert "mc.yandex.ru" not in dashboard.text
     assert "a@example.net" in dashboard.text and "Заявки · 1" in dashboard.text
     form = dict(token=dashboard.context["token"], action="approve")
     url = f"/admin/access/{row.id}"

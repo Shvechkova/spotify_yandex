@@ -1,5 +1,11 @@
 {% extends "base.html" %}
 {% block content %}
+{% if metrika_id and not viewer %}
+<aside class="card" hidden id="analytics-choice">
+  <p>Разрешить Яндекс Метрике считать посещения главной страницы? Для этого она использует cookies. Выбор не влияет на перенос музыки.</p>
+  <div class="buttons"><button type="button" data-choice="yes">Разрешить</button><button type="button" data-choice="no">Отказаться</button></div>
+</aside>
+{% endif %}
 {% if объяснение %}<p class="объяснение">{{ объяснение }}</p>{% endif %}
 <section class="hero">
 <div class="copy">
@@ -55,4 +61,48 @@
 <p>В «Аккаунтах» можно удалить данные файлового импорта или отключить подключённые сервисы. Уже добавленные лайки останутся. При входе через Spotify сохраняются история переноса и решения по трекам.</p>
 <p>Контакты заявки и события статистики хранятся до 30 дней. Для подсчёта посещений используется случайная метка браузера. <a href="/access">Удалить заявку</a> можно в браузере, где она подана.</p></details>
 </section>
+{% if metrika_id and not viewer %}
+<button type="button" id="analytics-settings">Настройки Яндекс Метрики</button>
+<script>
+(() => {
+  const panel = document.getElementById('analytics-choice');
+  const key = 'pulse-metrika';
+  let choice;
+  try { choice = localStorage.getItem(key); } catch {}
+  function start() {
+    const id = {{metrika_id}};
+    if (!window.ym) {
+      window.ym = function(){ (window.ym.a = window.ym.a || []).push(arguments); };
+      window.ym.l = Date.now();
+      const script = document.createElement('script');
+      script.async = true;
+      script.referrerPolicy = 'no-referrer';
+      script.src = 'https://mc.yandex.ru/metrika/tag.js?id=' + id;
+      document.head.append(script);
+    }
+    let referrer = '';
+    try { referrer = new URL(document.referrer).origin; } catch {}
+    const url = new URL('/', location.origin);
+    const source = new URLSearchParams(location.search).get('utm_source');
+    if (source && /^[a-z0-9_-]{1,40}$/i.test(source)) url.searchParams.set('utm_source', source);
+    window.ym(id, 'init', {url: url.href, referrer, accurateTrackBounce: true,
+      webvisor: false, clickmap: false, trackLinks: false});
+  }
+  if (choice === 'yes') start();
+  else if (choice !== 'no') panel.hidden = false;
+  document.getElementById('analytics-settings').onclick = () => {
+    panel.hidden = false;
+    panel.scrollIntoView({block:'center'});
+  };
+  panel.querySelectorAll('button').forEach(button => button.onclick = () => {
+    const next = button.dataset.choice;
+    try { localStorage.setItem(key, next); } catch {}
+    panel.hidden = true;
+    if (choice === 'yes' && next === 'no') window.ym({{metrika_id}}, 'destruct');
+    if (choice !== 'yes' && next === 'yes') start();
+    choice = next;
+  });
+})();
+</script>
+{% endif %}
 {% endblock %}

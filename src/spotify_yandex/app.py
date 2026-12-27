@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -42,6 +43,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # должен останавливать запуск, а не всплыть посреди подключения.
     app.state.secret_box = SecretBox(settings.encryption_key)
     app.state.templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
+    counter = os.getenv("YANDEX_METRIKA_ID", "").strip()
+    if counter.isascii() and counter.isdecimal() and len(counter) <= 15 and int(counter):
+        app.state.templates.env.globals["metrika_id"] = int(counter)
     app.state.engine = build_engine(settings)
     app.state.session_factory = build_session_factory(app.state.engine)
     app.state.source = SpotifySource()
