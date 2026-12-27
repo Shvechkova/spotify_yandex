@@ -7,6 +7,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from .access import AccessUnusable, ensure_source_access, mark_unusable, mark_used
 from .app import create_app
+from .audience import cleanup
 from .library import Library, ReadError
 from .models import SyncRun, SyncSettings
 from .source.port import AccessDenied, AccessExpired, SourceUnavailable
@@ -87,10 +88,14 @@ def process(db, state, http):
 
 def main():
     state = create_app().state
+    next_cleanup = 0
     with httpx.Client(timeout=15) as http:
         while True:
             try:
                 with state.session_factory() as db:
+                    if time.monotonic() >= next_cleanup:
+                        cleanup(db)
+                        next_cleanup = time.monotonic() + 300
                     if process(db, state, http):
                         continue
             except SQLAlchemyError:

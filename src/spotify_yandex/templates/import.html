@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Импорт из файла{% endblock %}
+{% block content %}
+<section class="card narrow">
+<div class="eyebrow">Разовый перенос</div>
+<h1>Из файла Spotify</h1>
+{% if logged_in %}
+<p>У тебя уже есть активный вход. Чтобы сохранить текущую библиотеку, начни отдельный перенос в другом браузере.</p>
+<a href="/connections">К аккаунтам →</a>
+{% else %}
+<p>Приглашение не нужно. Синхронизация по расписанию доступна только при входе через Spotify.</p>
+<ol>
+<li>В <a href="https://www.spotify.com/account/privacy/" rel="noreferrer" target="_blank">настройках Spotify ↗</a> запроси копию данных аккаунта. Подготовка может занять несколько дней.</li>
+<li>Распакуй архив и выбери файл библиотеки <strong>YourLibrary.json</strong> с разделом <code>tracks</code>. История прослушиваний не подходит.</li>
+<li>Проверь количество записей и подключи Яндекс Музыку. Добавление лайков потребует отдельного подтверждения.</li>
+</ol>
+<p class="meta">Файл читается на устройстве. После нажатия кнопки отправим только названия треков и исполнителей. Список, результаты и доступ к Яндексу удалятся через сутки или после завершения активного переноса, если он займёт дольше. Можно удалить их раньше в «Аккаунтах».</p>
+<input id="file" type="file" accept=".json,application/json" aria-label="Библиотека Spotify">
+<p id="info" role="status">До 5 000 треков за один перенос.</p>
+<button hidden id="send">Продолжить с Яндекс Музыкой →</button>
+<script>
+const input=document.getElementById('file'),send=document.getElementById('send'),info=document.getElementById('info');
+let rows=[];
+input.onchange=async()=>{
+  rows=[];send.hidden=true;
+  const file=input.files[0];if(!file)return;
+  if(file.size>25000000){info.textContent='Выбери JSON до 25 МБ.';return}
+  try{
+    const data=JSON.parse(await file.text());
+    if(!Array.isArray(data.tracks))throw Error();
+    rows=data.tracks.map(t=>[t?.track||t?.trackName||t?.title,t?.artist||t?.artistName])
+      .filter(pair=>pair.every(s=>typeof s==='string' && s.trim()));
+    if(!rows.length)throw Error();
+    if(rows.length>5000){info.textContent='Больше 5 000 треков. Раздели список на части.';return}
+    info.textContent='Найдено треков: '+rows.length+'. Пропущено без названия или исполнителя: '+(data.tracks.length-rows.length)+'.';
+    send.hidden=false;
+  }catch{info.textContent='Не нашли сохранённые треки. Проверь, что выбрана библиотека YourLibrary.json.'}
+};
+send.onclick=async()=>{
+  send.disabled=true;input.disabled=true;
+  try{
+    const resp=await fetch('/import',{method:'POST',headers:{'X-Pulse-Token':'{{token}}','Content-Type':'application/json'},body:JSON.stringify(rows)});
+    if(resp.ok)return location.replace('/connections/target/warning');
+    info.textContent=(await resp.json()).detail;
+  }catch{info.textContent='Не удалось загрузить список. Проверь соединение и размер файла.'}
+  send.disabled=false;input.disabled=false;
+};
+</script>
+{% endif %}
+</section>
+{% endblock %}

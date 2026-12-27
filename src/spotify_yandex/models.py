@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import enum
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import (
     DateTime,
@@ -196,6 +196,40 @@ class Connection(Base):
     """Последнее УСПЕШНОЕ обращение. Неуспешное дату не двигает."""
 
     account: Mapped[Account] = relationship(back_populates="connections")
+
+
+class AccessRequest(Base):
+    __tablename__ = "access_requests"
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    contact: Mapped[str]
+    subscription: Mapped[str | None]
+    created: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    approved: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    delivery: Mapped[str] = mapped_column(default="site")
+
+
+class Visit(Base):
+    __tablename__ = "daily_visits"
+    day: Mapped[date] = mapped_column(primary_key=True)
+    visitor: Mapped[str] = mapped_column(primary_key=True)
+    event: Mapped[str] = mapped_column(primary_key=True)
+
+
+class FileLibrary(Base):
+    __tablename__ = "file_libraries"
+    owner: Mapped[uuid.UUID] = mapped_column(ForeignKey("accounts.id", ondelete="CASCADE"), primary_key=True)
+    tracks: Mapped[list] = mapped_column(JSONB, deferred=True)
+    expires: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+    @property
+    def id(self):
+        return f"file:{self.owner}"
+
+    @property
+    def external_account_id(self):
+        return self.id
+
+    library_read = True
 
 
 class SyncSettings(Base):

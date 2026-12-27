@@ -3,8 +3,9 @@
 {% macro duration(ms) %}{{ '%d:%02d'|format(ms//60000,ms//1000%60) if ms else '—' }}{% endmacro %}
 {% block content %}
 <h1>Перенос лайков</h1>
+{% if viewer and viewer.file %}<p>Файл Spotify · разовый перенос. В файле нет длительности, поэтому проверь совпадения по названию и исполнителю перед добавлением.</p>{% endif %}
 {% if not source or not target %}
-<p>Подключите оба аккаунта.</p><a class="cta" href="/connections">К аккаунтам →</a>
+<p>{{'Подключи Яндекс Музыку.' if viewer and viewer.file else 'Подключите оба аккаунта.'}}</p><a class="cta" href="/connections">К аккаунтам →</a>
 {% elif not source.library_read %}
 <form method="post" action="/sync/allow"><button>Разрешить чтение лайков Spotify</button></form>
 {% else %}
@@ -27,9 +28,9 @@
 <form method="post"><button name="action" value="preview">Подготовить перенос</button></form>
 {% endif %}
 {% if viewer and viewer.linked %}
-<p class="meta">Spotify · {{viewer.spotify}} → Яндекс Музыка{% if viewer.yandex %} · {{viewer.yandex}}{% endif %}</p>
+<p class="meta">{{'Файл Spotify' if viewer.file else 'Spotify · ' ~ viewer.spotify}} → Яндекс Музыка{% if viewer.yandex %} · {{viewer.yandex}}{% endif %}</p>
 {% endif %}
-{% if not active or cfg.imported %}
+{% if (not active or cfg.imported) and not (viewer and viewer.file) %}
 <details class="schedule"><summary>Настройки{% if cfg.minutes %} · каждые {{cfg.minutes}} мин{% endif %}</summary>
 {% if cfg.imported %}<form method="post"><div class="buttons"><label for="interval">Добавлять новые совпадения</label>
 <select id="interval" name="minutes">{% for m in [0,15,30,60,1440] %}<option value="{{m}}" {% if m==cfg.minutes %}selected{% endif %}>{{ ('Каждые ' ~ m ~ ' мин' ~ (' (рекомендуем)' if m==30 else '')) if m else 'Выключено' }}</option>{% endfor %}</select>

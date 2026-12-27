@@ -14,7 +14,7 @@ from ..deps import get_db, get_source, require_account
 from ..login import start_login
 from ..library import track
 from ..matching import closest, label, review_options
-from ..models import Account, SyncItem, SyncRun
+from ..models import Account, FileLibrary, SyncItem, SyncRun
 from ..sync import ACTIVE, busy, connections, enqueue, items, now, settings_for
 
 router = APIRouter(prefix="/sync")
@@ -167,7 +167,7 @@ def allow(
     source=Depends(get_source),
 ):
     connection = connections(db, account.id)[0]
-    if not connection:
+    if not connection or isinstance(connection, FileLibrary):
         raise HTTPException(409)
     state = request.app.state
     url = start_login(
@@ -236,6 +236,8 @@ def action(
     if not source or not target or not source.library_read:
         raise HTTPException(409)
     cfg = settings_for(db, account.id, generation)
+    if action == "schedule" and isinstance(source, FileLibrary):
+        raise HTTPException(409)
     if action == "schedule" and cfg.imported and minutes in (0, 15, 30, 60, 1440):
         cfg.minutes = minutes
         cfg.due = now() + timedelta(minutes=minutes) if minutes else None

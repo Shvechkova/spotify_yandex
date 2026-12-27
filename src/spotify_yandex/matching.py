@@ -234,7 +234,14 @@ def choose(track, candidates, liked=()):
         key=lambda t: SequenceMatcher(None, query, latin(label(t))).ratio(),
         reverse=True,
     )
-    target, _ = best_match(track, ranked, liked)
+    if track.get("from_file"):
+        # В архиве нет длительности. При нескольких изданиях выбор остаётся за человеком.
+        exact = [t for t in ranked if key(t) == key(track) and all(key(track)[1]) and key(track)[0]]
+        target = next((t["id"] for t in exact if t["id"] in liked), None)
+        if not target and len(exact) == 1:
+            target = exact[0]["id"]
+    else:
+        target, _ = best_match(track, ranked, liked)
     if target:
         return "ready", target, ranked
     return ("review" if ranked else "missing"), None, ranked

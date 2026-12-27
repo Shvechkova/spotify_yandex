@@ -11,6 +11,7 @@ from .library import ReadError
 from .matching import best_match, choose, key, label, review_options
 from .models import (
     Connection,
+    FileLibrary,
     MatchCache,
     Service,
     SyncItem,
@@ -35,6 +36,8 @@ def connections(db, owner):
         )
     }
     source, target = sides.get(Service.SOURCE), sides.get(Service.TARGET)
+    if source is None:
+        source = db.get(FileLibrary, owner)
     generation = (
         f"{source.id}/{target.id}/{target.granted_at.isoformat()}" if source and target else ""
     )
@@ -180,7 +183,8 @@ def prepare(db, run, api, lease, tracks, liked):
         item = SyncItem(run=run.id, source=sid, track=track, status="error")
         try:
             if track.get("available", True):
-                cached = db.get(MatchCache, sid)
+                imported = track.get("from_file")
+                cached = None if imported else db.get(MatchCache, sid)
                 candidates = existing.get(key(track), [])
                 if not candidates and cached:
                     candidates = list(api.catalog([cached.target]))
@@ -189,11 +193,12 @@ def prepare(db, run, api, lease, tracks, liked):
                     candidates = [*candidates, *api.search(track)]
                 item.status, item.target, item.candidates = choose(track, candidates, liked)
                 if item.status == "ready":
-                    db.execute(
-                        insert(MatchCache)
-                        .values(source=sid, target=item.target)
-                        .on_conflict_do_nothing()
-                    )
+                    if not imported:
+                        db.execute(
+                            insert(MatchCache)
+                            .values(source=sid, target=item.target)
+                            .on_conflict_do_nothing()
+                        )
                     if item.target in liked:
                         item.status = "existing"
         except ReadError:
@@ -305,7 +310,8 @@ def execute(db, run, api):
     run.stage, run.total, run.checked = "spotify", None, 0
     run.message = ""
     db.commit()
-    tracks = api.source()
+    tracks = ({t["id"]: t for t in source.tracks}
+              if isinstance(source, FileLibrary) else api.source())
     checkpoint(db, run, lease, "yandex")
     liked = api.liked()
     if run.phase in ("preview", "auto"):

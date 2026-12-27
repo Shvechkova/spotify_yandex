@@ -102,6 +102,17 @@
 .deck .card h2{margin-top:7px}
 .deck .group:last-of-type{margin-bottom:18px}
 .deck .hero .cta{min-height:54px}
+.deck .narrow{max-width:680px;margin:24px auto}
+.deck .narrow h1{font-size:clamp(28px,6cqw,52px)}
+.deck .contacts{display:grid;gap:18px}
+.contacts label,.deck .narrow li{color:var(--sub);margin-bottom:8px}
+.contacts input:not([type=checkbox]),.deck .narrow input[type=file]{font:inherit;color:var(--ink);background:var(--field);display:block;width:100%;margin-top:7px;border:1px solid var(--line);padding:13px;border-radius:14px}
+.contacts input[type=checkbox]{accent-color:var(--hot);width:18px;height:18px;vertical-align:middle}
+.deck .day{display:grid;grid-template-columns:52px 1fr 42px;align-items:center;gap:14px;margin:10px 0}
+.day progress{width:100%;accent-color:var(--cover);height:14px}
+.application{padding:18px 0;border-top:1px solid var(--line)}
+.application h3{margin:8px 0}
+@container(max-width:760px){.hero .buttons{justify-content:center}}
 .invite{max-width:42ch;margin:0 0 20px;font-size:15px;color:var(--sub)}
 .invite strong{display:block;color:var(--hot);margin-bottom:4px}
 @container(max-width:760px){.hero .invite{margin-inline:auto;font-size:14px}}

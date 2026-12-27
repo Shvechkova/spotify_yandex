@@ -8,6 +8,7 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
 from spotify_yandex.config import Settings
+from spotify_yandex.audience import event
 from spotify_yandex.crypto import SecretBox
 from spotify_yandex.deps import (
     SESSION_KEY,
@@ -40,10 +41,12 @@ router = APIRouter()
 @router.get("/", response_class=HTMLResponse)
 def index(
     request: Request,
+    db: Session = Depends(get_db),
     account: Account | None = Depends(current_account),
     templates: Jinja2Templates = Depends(get_templates),
 ) -> HTMLResponse:
     причина = request.query_params.get("reason")
+    event(db, request, "visit")
     return templates.TemplateResponse(
         request,
         "index.html",
@@ -53,6 +56,7 @@ def index(
 
 @router.get("/login")
 def login(
+    request: Request,
     db: Session = Depends(get_db),
     source: Source = Depends(get_source),
     settings: Settings = Depends(get_settings),
@@ -60,6 +64,7 @@ def login(
 ) -> RedirectResponse:
     """Отправить человека на экран согласия источника."""
     адрес = start_login(db, source, settings, secret_box)
+    event(db, request, "login")
     return RedirectResponse(адрес, status_code=303)
 
 
@@ -86,6 +91,7 @@ def callback(
     except UnknownState:
         return RedirectResponse("/?reason=expired", status_code=303)
     except AccountRestricted:
+        event(db, request, "restricted")
         return RedirectResponse("/?reason=restricted", status_code=303)
     except AccessDenied:
         return RedirectResponse("/?reason=denied", status_code=303)
@@ -93,6 +99,7 @@ def callback(
         return RedirectResponse("/?reason=unavailable", status_code=303)
 
     request.session[SESSION_KEY] = str(account.id)
+    event(db, request, "success")
     return RedirectResponse("/connections", status_code=303)
 
 

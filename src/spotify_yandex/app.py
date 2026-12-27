@@ -18,6 +18,7 @@ from spotify_yandex.db import build_engine, build_session_factory
 from spotify_yandex.source.spotify import SpotifySource
 from spotify_yandex.target.yandex import YandexTarget
 from spotify_yandex.web import admin as admin_routes
+from spotify_yandex.web import audience, files
 from spotify_yandex.web import connections as connection_routes
 from spotify_yandex.web import login as login_routes
 from spotify_yandex.web import target as target_routes
@@ -59,5 +60,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(target_routes.router)
     app.include_router(sync_routes.router)
     app.include_router(admin_routes.router)
+    app.include_router(audience.router)
+    app.include_router(files.router)
 
     return app

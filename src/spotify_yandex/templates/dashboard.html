@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Заявки и статистика{% endblock %}
+{% block content %}
+<div class="row"><h1>Заявки и статистика</h1><a href="/admin/accesses">Подключения →</a></div>
+<div class="buttons"><a class="cta" href="#requests">Заявки · {{applications|rejectattr('0.approved')|list|length}}</a><a href="https://developer.spotify.com/dashboard" rel="noreferrer" target="_blank">Spotify Dashboard ↗</a></div>
+<section class="card">
+<div class="eyebrow">Сегодня · UTC+4</div>
+<div class="numbers">
+{% for key,title in [('visit','Открыли сайт'),('telegram','Из Telegram'),('login','Начали вход'),('restricted','Отказ Spotify · 403'),('success','Вошли'),('request','Оставили заявку'),('import','Загрузили список')] %}
+<div><b>{{daily[today,key]}}</b>{{title}}</div>
+{% endfor %}
+</div>
+<p class="meta">По одному событию каждого типа на браузер в сутки. Telegram определяется по метке ссылки или источнику перехода. Без метки часть переходов может потеряться.</p>
+<h2>Посещения за неделю</h2>
+{% for d in days %}
+<div class="day"><span>{{d.strftime('%d.%m')}}</span><progress aria-label="{{d}}" value="{{daily[d,'visit']}}" max="{{maximum}}"></progress><b>{{daily[d,'visit']}}</b></div>
+{% endfor %}
+<p>Ссылка для анонса</p>
+<code>{{origin}}/?utm_source=telegram</code>
+</section>
+<section class="card" id="requests">
+<h2>Заявки</h2>
+<p>Открой User Management в Spotify Dashboard, добавь человека по почте и только потом подтверди доступ здесь. Подтверждение обновит статус и отправит уведомление, если человек его включил.</p>
+{% for row,email,tg in applications %}
+<article class="application">
+<small>{{row.created.astimezone(local).strftime('%d.%m · %H:%M')}}</small>
+<h3>{{email}}</h3>
+<a href="https://t.me/{{tg}}{% if row.approved %}?text={{('Привет! Доступ к Пульсу открыт. Войди через Spotify на ' ~ origin ~ '/')|urlencode}}{% endif %}" rel="noreferrer" target="_blank">@{{tg}} ↗</a>
+{% if row.approved %}<p>Доступ подтверждён · {{ {'sent':'уведомление передано сервису доставки','site':'статус на сайте, напиши в Telegram','failed':'уведомление не отправлено'}[row.delivery] }}</p>
+{% else %}<p>{{'Уведомления включены' if row.subscription else 'Связаться через Telegram'}}</p>{% endif %}
+<form method="post" class="buttons" action="/admin/access/{{row.id}}">
+<input type="hidden" name="token" value="{{token}}">
+{% if not row.approved %}<button name="action" value="approve">Добавлено в Spotify · открыть доступ</button>
+{% elif row.delivery=='failed' %}<button name="action" value="retry">Повторить уведомление</button>{% endif %}
+<button name="action" value="delete" class="ghost" onclick="return confirm('Удалить заявку и контакты? Доступ в Spotify сохранится.')">Удалить заявку</button>
+</form></article>
+{% else %}<p>Пока заявок нет.</p>{% endfor %}
+</section>
+<section class="card"><h2>Пользователи Spotify · {{accounts|length}}</h2>
+{% for name,created in accounts %}<div class="row history"><strong>{{name or 'Без имени'}}</strong><time>{{created.astimezone(local).strftime('%d.%m.%Y %H:%M')}}</time></div>{% endfor %}
+<p>В сохранённой истории переносов · {{users}} аккаунтов · {{added}} добавленных лайков.</p></section>
+{% endblock %}

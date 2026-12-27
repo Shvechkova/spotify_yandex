@@ -10,6 +10,11 @@
 
   <div class="pair">
   <section class="card"><span class="disc" aria-hidden="true">≋</span>
+    {% if viewer and viewer.file %}
+    <h2>Файл Spotify</h2>
+    <p>Разовый перенос без входа в Spotify. Вернись в этот браузер в течение суток.</p>
+    <form method="post" action="/import/delete" onsubmit="return confirm('Удалить список, историю и доступ к Яндексу? Лайки останутся.')"><button class="ghost">Удалить данные импорта</button></form>
+    {% else %}
     <h2>Spotify</h2>
     {% if viewer and viewer.spotify %}<strong>Вход выполнен · {{ viewer.spotify }}</strong>{% endif %}
     <p>{{ источник.объяснение }}</p>
@@ -19,6 +24,7 @@
       </form>
     {% else %}
       <p><a href="/login">Войти через Spotify ещё раз</a></p>
+    {% endif %}
     {% endif %}
   </section>
 
@@ -36,8 +42,8 @@
   </section>
 
   </div>
-  <div class="row">{% if источник.подключено and приёмник.подключено %}<a class="cta" href="/sync">Перенос лайков и расписание →</a>{% endif %}
-  <form method="post" action="/logout"><button class="ghost" type="submit">Выйти</button></form></div>
+  <div class="row">{% if (источник.подключено or viewer.file) and приёмник.подключено %}<a class="cta" href="/sync">{{'Подготовить перенос →' if viewer.file else 'Перенос лайков и расписание →'}}</a>{% endif %}
+  {% if not viewer.file %}<form method="post" action="/logout"><button class="ghost" type="submit">Выйти</button></form>{% endif %}</div>
 
   <script>
     fetch("/connections/target/notice")

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Доступ{% endblock %}
+{% block content %}
+<section class="card narrow">
+{% if not entry %}
+<div class="eyebrow">Spotify → Яндекс Музыка</div>
+<h1>Получить доступ</h1>
+<p>Для синхронизации есть пять приглашений. Когда появится место, владелец Пульса добавит твой аккаунт в Spotify вручную.</p>
+{% if error %}<p role="alert">{{error}}</p>{% endif %}
+<form method="post" class="contacts">
+<input type="hidden" name="token" value="{{token}}">
+<label>Почта аккаунта Spotify<input type="email" name="email" maxlength="254" required autocomplete="email" placeholder="name@example.com"></label>
+<label>Telegram<input name="telegram" required maxlength="33" placeholder="@username" autocapitalize="off"></label>
+<label><input name="consent" type="checkbox" required value="yes"> Разрешаю владельцу Пульса использовать почту для приглашения через Spotify, а Telegram для связи по заявке. Данные заявки хранятся до 30 дней.</label>
+<button>Отправить заявку</button>
+</form>
+<p><a href="/import">Перенести из файла без ожидания →</a></p>
+{% else %}
+{% if entry.approved %}
+<div class="eyebrow">Приглашение готово</div><h1>Доступ открыт</h1>
+<p>Войди через аккаунт Spotify, почту которого ты указал в заявке.</p>
+<a class="cta" href="/login">Войти через Spotify →</a>
+{% else %}
+<div class="eyebrow">В списке ожидания</div><h1>Заявка принята</h1>
+<p>Статус обновится здесь. Возвращайся в этот же браузер. Заявка действует 30 дней.</p>
+{% if push and not entry.subscription %}
+<button id="push" hidden>Уведомить меня о доступе</button>
+<p id="info" role="status"></p>
+<script>
+const button=document.getElementById('push'), info=document.getElementById('info');
+if('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window) button.hidden=false;
+button.onclick=async()=>{
+  button.disabled=true;
+  try{
+    if(await Notification.requestPermission()!=='granted') throw Error();
+    const reg=await navigator.serviceWorker.register('/access/sw.js',{scope:'/access/'});
+    if(!reg.active) await new Promise((ok,fail)=>{
+      const sw=reg.installing||reg.waiting;
+      const timer=setTimeout(fail,10000);
+      sw.onstatechange=()=>{if(sw.state==='activated'){clearTimeout(timer);ok()}};
+    });
+    const key=Uint8Array.from(atob('{{push}}'.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+    const res=await fetch('/access/push',{method:'POST',body:new URLSearchParams({token:'{{token}}',subscription:JSON.stringify(sub)})});
+    if(!res.ok)throw Error();
+    button.hidden=true;info.textContent='Уведомления включены.';
+  }catch{button.disabled=false;info.textContent='Не удалось включить уведомления. Проверяй статус на этой странице.'}
+};
+</script>
+{% elif entry.subscription %}<p>Уведомления включены.</p>{% endif %}
+<script>
+async function poll(){
+ if(document.hidden)return;
+ try{const r=await fetch('/access/status',{cache:'no-store'});if(r.ok && await r.text()!=='waiting')location.reload()}catch{}
+}
+setInterval(poll,15000);document.addEventListener('visibilitychange',poll);
+</script>
+{% endif %}
+<form method="post" action="/access/cancel"><input type="hidden" name="token" value="{{token}}"><p><button class="ghost">Удалить заявку</button></p></form>
+{% endif %}
+</section>
+{% endblock %}

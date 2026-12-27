@@ -11,16 +11,18 @@
 {% else %}
 <div class="invite">
   <strong>Бесплатно · по приглашению</strong>
-  <span>Spotify разрешает владельцу проекта пригласить до пяти человек. Для входа выбери приглашённый аккаунт.</span>
+  <span>Spotify разрешает пригласить до пяти человек. Для разового переноса через файл приглашение не нужно.</span>
 </div>
-<a class="cta" href="/login"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="currentColor"/><path d="M5 8Q12 6 19 9M6 12Q12 10 18 13M7 16Q12 14 17 17" fill="none" stroke="var(--hot)" stroke-width="1.7" stroke-linecap="round"/></svg> Войти через Spotify <span aria-hidden="true">↗</span></a>
+<div class="buttons"><a class="cta" href="/access">Получить доступ</a><a href="/import">Перенести из файла →</a></div>
+<a href="/login">Войти через Spotify ↗</a>
 {% endif %}
 </div>
 {% include 'art.html' %}
 </section>
 <section class="steps">
-<article><div class="eyebrow">01</div><h3>Подключи аккаунты</h3><p>Сначала Spotify, затем Яндекс Музыку.</p></article>
+<article><div class="eyebrow">01</div><h3>Выбери источник</h3><p>Войди через Spotify или выбери файл. Затем подключи Яндекс Музыку.</p></article>
 <article><div class="eyebrow">02</div><h3>Сравни записи</h3><p>Выбери нужную версию, если их несколько.</p></article>
 <article><div class="eyebrow">03</div><h3>Подтверди перенос</h3><p>Лайки в Spotify останутся на месте.</p></article>
 </section>
+<p class="meta">Для статистики Пульс считает посещения и действия по случайной метке браузера. События хранятся до 30 дней.</p>
 {% endblock %}

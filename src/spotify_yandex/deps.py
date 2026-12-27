@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from spotify_yandex.config import Settings
 from spotify_yandex.crypto import SecretBox
-from spotify_yandex.models import Account, Service
+from spotify_yandex.models import Account, FileLibrary, Service
 from spotify_yandex.source.port import Source
 from spotify_yandex.target.port import Target
 
@@ -62,10 +62,14 @@ def current_account(
         sides = {c.service: c for c in account.connections}
         source = sides.get(Service.SOURCE)
         target = sides.get(Service.TARGET)
+        imported = not source and db.get(FileLibrary, account.id) is not None
+        admin_id = request.app.state.settings.admin_account_id
         request.state.viewer = {
+            "admin": bool(source and admin_id and source.external_account_id == admin_id),
+            "file": imported,
             "spotify": (source.display_name or source.external_account_id) if source else None,
             "yandex": target.display_name if target else None,
-            "linked": bool(source and target),
+            "linked": bool((source or imported) and target),
         }
     return account
 

@@ -11,7 +11,7 @@
 <header>
 <a class="brand" href="/"><svg width="35" height="28" viewBox="0 0 40 30" aria-hidden="true"><path fill="currentColor" d="M0 15Q4 3 8 15T16 15T24 15T32 15T40 15" fill-rule="evenodd" style="fill:none;stroke:currentColor;stroke-width:6"/></svg>Пульс</a>
 {% if viewer %}
-<a class="identity" href="/connections"><span aria-hidden="true">●</span> Spotify · {{viewer.spotify or 'Отключён'}}</a>
+<a class="identity" href="/connections"><span aria-hidden="true">●</span> {% if viewer.file %}Импорт из файла{% else %}Spotify · {{viewer.spotify or 'Отключён'}}{% endif %}</a>
 <nav aria-label="Меню">
 {% for path, text in [('/', 'Главная'),('/sync','Перенос'),('/connections','Аккаунты')] %}
 <a href="{{path}}" {% if request.url.path==path or (path!="/" and request.url.path.startswith(path+"/")) %}aria-current="page"{% endif %}>{{text}}</a>
@@ -20,6 +20,7 @@
 {% else %}<span class="route">Spotify <b>→</b> Яндекс Музыка</span>{% endif %}
 </header>
 <main>{% block content %}{% endblock %}</main>
+{% if viewer and viewer.admin %}<p><a href="/admin">Заявки и статистика →</a></p>{% endif %}
 <footer><span>Пульс</span><span>Только добавляем лайки</span></footer>
 </div>
 {% endblock %}

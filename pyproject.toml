@@ -20,6 +20,7 @@ dependencies = [
     "httpx>=0.28",
     # приёмник: поток с кодом устройства и дальнейшая работа с каталогом
     "yandex-music>=3.0",
+    "pywebpush>=2.0.3",
 ]
 
 [dependency-groups]

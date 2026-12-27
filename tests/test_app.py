@@ -7,17 +7,13 @@
 from __future__ import annotations
 
 import pytest
-from fastapi.testclient import TestClient
 
 from spotify_yandex.app import create_app
-from spotify_yandex.config import MissingSetting, load_settings
+from spotify_yandex.config import MissingSetting
 
 
-def test_корневой_адрес_отвечает_страницей(full_env):
-    app = create_app(load_settings(full_env))
-
-    with TestClient(app) as client:
-        ответ = client.get("/")
+def test_корневой_адрес_отвечает_страницей(client):
+    ответ = client.get("/")
 
     assert ответ.status_code == 200
     assert ответ.headers["content-type"].startswith("text/html")
