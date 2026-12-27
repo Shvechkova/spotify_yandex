@@ -1,0 +1,47 @@
+name: spotify-yandex
+x-app: &app
+  image: spotify-yandex:local
+  env_file: .env
+  restart: unless-stopped
+  mem_limit: 384m
+  read_only: true
+  tmpfs: [/tmp:size=32m]
+  security_opt: [no-new-privileges:true]
+  logging:
+    driver: local
+  depends_on:
+    db:
+      condition: service_healthy
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: sy
+      POSTGRES_USER: sy
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes: [data:/var/lib/postgresql/data]
+    restart: unless-stopped
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "sy", "-d", "sy"]
+      interval: 5s
+      retries: 12
+  web:
+    <<: *app
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    networks:
+      default:
+      edge:
+        aliases: [spotify-yandex-web]
+  worker:
+    <<: *app
+    command: ["python", "-m", "spotify_yandex.worker"]
+    profiles: [sync]
+volumes:
+  data:
+networks:
+  edge:
+    external: true
+    name: edge_default

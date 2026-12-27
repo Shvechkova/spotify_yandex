@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Прежде чем подключать Яндекс.Музыку{% endblock %}
+
+{% block content %}
+  <div class="narrow"><div class="eyebrow">Яндекс Музыка / Доступ</div>
+  <h1>Прежде чем подключать Яндекс.Музыку</h1>
+  <p>Перед продолжением проверьте, какие права запросит Яндекс и как можно отозвать доступ.</p>
+
+  <dl class="предупреждение">
+    {% for заголовок, текст in пункты %}
+      <dt>{{ заголовок }}</dt>
+      <dd>{{ текст }}</dd>
+    {% endfor %}
+  </dl>
+
+  <div class="buttons"><form method="post" action="/connections/target/warning">
+    <button type="submit">Понятно, продолжить</button>
+  </form>
+  <p><a href="/connections">Отмена</a></p></div></div>
+{% endblock %}

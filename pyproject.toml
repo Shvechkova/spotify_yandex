@@ -1,0 +1,40 @@
+[project]
+name = "spotify-yandex"
+version = "0.1.0"
+description = "Перенос и синхронизация музыкальной библиотеки из Spotify в Яндекс.Музыку"
+requires-python = ">=3.12"
+dependencies = [
+    # веб-приложение и страницы, отдаваемые сервером
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.34",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.20",
+    "itsdangerous>=2.2",
+    # хранилище и миграции
+    "sqlalchemy>=2.0",
+    "alembic>=1.14",
+    "psycopg[binary]>=3.2",
+    # шифрование сохранённых доступов
+    "cryptography>=44.0",
+    # обращения к источнику
+    "httpx>=0.28",
+    # приёмник: поток с кодом устройства и дальнейшая работа с каталогом
+    "yandex-music>=3.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spotify_yandex"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"

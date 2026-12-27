@@ -1,0 +1,21 @@
+{% if warning %}<p role="status">{{warning}}</p>{% endif %}
+{% if choices %}
+<p class="meta">Проверьте исполнителя и версию перед выбором.</p>
+{% for t in choices %}
+<form class="option" method="post" action="/sync">
+<input type="hidden" name="action" value="pick">
+<input type="hidden" name="rid" value="{{rid}}">
+<input type="hidden" name="sid" value="{{sid}}">
+<input type="hidden" name="choice" value="{{t.id}}">
+<a href="https://music.yandex.ru/track/{{t.id|urlencode}}" target="_blank" rel="noopener noreferrer">{{label(t)}} ↗</a>
+{% if t.ms %}<div class="meta">{{ '%d:%02d'|format(t.ms//60000,t.ms//1000%60) }}{% if original.ms %} · разница {{ '%.1f'|format((t.ms-original.ms)|abs/1000) }} с{% endif %}</div>{% endif %}
+<button class="ghost">Выбрать для переноса</button>
+</form>
+{% endfor %}
+{% elif not warning %}<p>Вариантов нет. Попробуйте другое название или добавьте исполнителя.</p>{% endif %}
+<form class="buttons" method="post" action="/sync/options">
+<input type="hidden" name="rid" value="{{rid}}">
+<input type="hidden" name="sid" value="{{sid}}">
+<input aria-label="Запрос в Яндекс Музыке" name="query" maxlength="300" required value="{{query}}">
+<button class="ghost">Искать ещё</button>
+</form>

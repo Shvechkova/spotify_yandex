@@ -1,0 +1,49 @@
+<canvas class="art" width="1040" height="1000" aria-hidden="true"></canvas>
+<script>
+(() => {
+  const canvas = document.currentScript.previousElementSibling;
+  const g = canvas.getContext("2d");
+  const {sin,cos,PI}=Math, tau=2*PI;
+  const palettes = {
+    pulse:['#481378','#9945ff','#f99eff','#ffeaff','#f96cf6','#a633ed','#6033fe','#8fb6ff','#f9eaff','#e255f4','#5f0c98'],
+    library:['#04259c','#1965ed','#4dd9ef','#ecfaff','#eee8ff','#9891ff','#5b59fc','#07a4fa','#b7f9ff','#7382f7','#06209d'],
+    studio:['#18422e','#00a749','#99f949','#eeffc3','#ceff26','#51d10a','#08b47e','#38f9ac','#f6ffc6','#a2ff00','#096040']
+  };
+  function render(){
+    const mode=canvas.closest('.deck').dataset.look||'pulse', palette=palettes[mode];
+    g.setTransform(2,0,0,2,520,490);
+    g.clearRect(-260,-245,520,500);
+    g.save();
+    g.rotate(mode==='studio'?-.24:-.18);
+    const layers=[];
+    for(let i=0;i<620;i++){
+      const t=tau*i/620;
+      let x=159*sin(t)**3,y=-10*(13*cos(t)-5*cos(2*t)-2*cos(3*t)-cos(4*t))-22;
+      let z=sin(t*2+.4),a=t*3.2;
+      if(mode==='library'){
+        x=145*sin(t);y=106*sin(2*t);z=cos(t);a=t*2;
+      }
+      if(mode==='studio'){
+        x=198*(2*i/620-1);y=46*sin(2*t);a=PI/2;z=sin(t*3);
+      }
+      layers.push({x,y,z,a,t})
+    }
+    layers.sort((p,q)=>p.z-q.z);
+    for(const {x,y,z,a,t} of layers){
+      g.save();g.translate(x,y);
+      const r=mode==='studio'?24+88*Math.abs(sin(2.5*t))**2:52+10*cos(3*t)+6*z;
+      g.rotate(mode==='studio'?0:.54*sin(3*t));
+      const grad=g.createLinearGradient(-r,-r,r,r);
+      palette.forEach((c,i)=>grad.addColorStop(i/(palette.length-1),c));
+      g.fillStyle=grad;
+      g.beginPath();g.ellipse(0,0,mode==='studio'?3:r*.93,r*1.1,0,0,tau);g.fill();
+      g.fillStyle='rgba(16,0,43,'+(.24*(1-z))+')';g.fill();
+      g.lineWidth=.68;g.strokeStyle='rgba(255,255,255,.32)';g.stroke();
+      g.restore();
+    }
+    g.restore();
+  }
+  render();
+  new MutationObserver(render).observe(canvas.closest('.deck'),{attributes:true,attributeFilter:['data-look']});
+})();
+</script>

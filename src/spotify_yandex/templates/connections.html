@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Подключения{% endblock %}
+
+{% block content %}
+  <h1>Аккаунты</h1>
+
+
+  {% if причина %}<p class="объяснение">{{ причина }}</p>{% endif %}
+  <p id="письмо" class="объяснение" hidden></p>
+
+  <div class="pair">
+  <section class="card"><span class="disc" aria-hidden="true">≋</span>
+    <h2>Spotify</h2>
+    {% if viewer and viewer.spotify %}<strong>Вход выполнен · {{ viewer.spotify }}</strong>{% endif %}
+    <p>{{ источник.объяснение }}</p>
+    {% if источник.подключено %}
+      <form method="post" action="/connections/source/disconnect">
+        <button class="ghost" type="submit">Отключить Spotify</button>
+      </form>
+    {% else %}
+      <p><a href="/login">Войти через Spotify ещё раз</a></p>
+    {% endif %}
+  </section>
+
+  <section class="card"><span class="disc ya" aria-hidden="true">✷</span>
+    <h2>Яндекс.Музыка</h2>
+    {% if viewer and viewer.yandex %}<strong>Лайки получит · {{ viewer.yandex }}</strong>{% endif %}
+    <p>{{ приёмник.объяснение }}</p>
+    {% if приёмник.подключено %}
+      <form method="post" action="/connections/target/disconnect">
+        <button class="ghost" type="submit">Отключить Яндекс.Музыку</button>
+      </form>
+    {% else %}
+      <p><a class="cta" href="/connections/target/warning">Подключить Яндекс.Музыку</a></p>
+    {% endif %}
+  </section>
+
+  </div>
+  <div class="row">{% if источник.подключено and приёмник.подключено %}<a class="cta" href="/sync">Перенос лайков и расписание →</a>{% endif %}
+  <form method="post" action="/logout"><button class="ghost" type="submit">Выйти</button></form></div>
+
+  <script>
+    fetch("/connections/target/notice")
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d["текст"]) {
+          var p = document.getElementById("письмо");
+          p.textContent = d["текст"];
+          p.hidden = false;
+        }
+      });
+  </script>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+{% if объяснение %}<p class="объяснение">{{ объяснение }}</p>{% endif %}
+<section class="hero">
+<div class="copy">
+<div class="eyebrow"><i></i> Перенос музыки</div>
+<h1>Твои лайки.<br><em>В двух <br>сервисах.</em></h1>
+<p>Перенеси любимые треки из Spotify в Яндекс.Музыку. Новые лайки можно добавлять автоматически.</p>
+{% if viewer %}
+<a class="cta" href="{{ '/sync' if viewer.linked else '/connections' }}">{{ 'Перейти к переносу' if viewer.linked else 'Подключить аккаунты' }} →</a>
+{% else %}
+<a class="cta" href="/login"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="currentColor"/><path d="M5 8Q12 6 19 9M6 12Q12 10 18 13M7 16Q12 14 17 17" fill="none" stroke="var(--hot)" stroke-width="1.7" stroke-linecap="round"/></svg> Войти через Spotify <span aria-hidden="true">↗</span></a>
+{% endif %}
+</div>
+{% include 'art.html' %}
+</section>
+<section class="steps">
+<article><div class="eyebrow">01</div><h3>Подключи аккаунты</h3><p>Сначала Spotify, затем Яндекс Музыку.</p></article>
+<article><div class="eyebrow">02</div><h3>Сравни записи</h3><p>Выбери нужную версию, если их несколько.</p></article>
+<article><div class="eyebrow">03</div><h3>Подтверди перенос</h3><p>Лайки в Spotify останутся на месте.</p></article>
+</section>
+{% endblock %}

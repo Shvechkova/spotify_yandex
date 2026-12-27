@@ -1,0 +1,65 @@
+<section class="card live" data-run="{{active.id}}">
+  <div class="eyebrow"><i></i> {{ names[active.phase] }}</div>
+  <div class="row"><h2 id="stage">{{ stats.stage }}</h2><strong id="percent">{{ (stats.percent|string ~ '%') if stats.percent is not none else '' }}</strong></div>
+  <progress aria-label="Обработано" max="100" {% if stats.percent is not none %}value="{{stats.percent}}"{% endif %}></progress>
+  <div class="row"><strong id="units">{% if stats.checked or stats.total %}{{stats.checked}}{% if stats.total %} из {{stats.total}}{% endif %} треков{% endif %}</strong><small id="fresh" role="status">Обновляем автоматически</small></div>
+  <p id="current" {% if not stats.current %}hidden{% endif %}>{{stats.current}}</p>
+  <div class="meta" id="eta">{% if stats.eta %}Осталось примерно {{ stats.eta }} мин{% endif %}</div>
+  <div class="numbers">
+  {% set metrics = [('added','Добавлено'),('remaining','Осталось'),('existing','Уже в Яндексе'),('error','Ошибки'),('pending','Без подтверждения')] if active.phase in ('apply','auto') else [('ready','Найдено'),('review','Спорные совпадения'),('existing','Уже в Яндексе'),('missing','Не найдено'),('unavailable','Недоступно в Spotify'),('error','Ошибки')] %}
+  {% for key, title in metrics %}
+    <div {% if not stats.counts.get(key) and key in ('error','pending','unavailable') %}hidden{% endif %}><b data-count="{{key}}">{{stats.counts.get(key,0)}}</b>{{title}}</div>
+  {% endfor %}
+  </div>
+  <p>{% if active.phase=='preview' %}Лайки добавятся только после подтверждения плана. {% endif %}Страницу можно закрыть.</p>
+</section>
+<script>
+(() => {
+ const panel=document.querySelector('.live'), bar=panel.querySelector('progress');
+ const id=panel.dataset.run, fresh=document.getElementById('fresh');
+ const fmt=n=>n.toLocaleString('ru-RU');
+ let timer, pending=false, sample;
+ async function update(){
+   if(document.hidden || pending) return;
+   clearTimeout(timer);
+   pending=true;
+   try {
+     const res=await fetch('/sync/progress/'+id,{cache:'no-store',signal:window.AbortSignal?.timeout?.(15000)});
+     if(res.redirected) return location.replace('/');
+     if(!res.ok) throw new Error();
+     const data=await res.json();
+     if(!data.active) return location.reload();
+     const now=Date.now();
+     if(!sample || sample.stage!==data.stage || sample.checked>data.checked) {
+       sample={stage:data.stage,checked:data.checked,time:now};
+     }
+     let eta=data.eta;
+     const delta=data.checked-sample.checked;
+     if(!eta && data.total>data.checked && delta>0 && now-sample.time>15000) {
+       eta=Math.ceil((data.total-data.checked)*(now-sample.time)/delta/60000);
+     }
+     document.getElementById('eta').textContent=eta?'Осталось примерно '+eta+' мин':'';
+     document.getElementById('stage').textContent=data.stage;
+     document.getElementById('units').textContent=data.checked||data.total?fmt(data.checked)+(data.total?' из '+fmt(data.total):'')+' треков':'';
+     const current=document.getElementById('current');
+     current.hidden=!data.current;
+     current.textContent=data.current||'';
+     document.getElementById('percent').textContent=data.percent==null?'':data.percent+'%';
+     if(data.percent==null) bar.removeAttribute('value'); else bar.value=data.percent;
+     for(const b of panel.querySelectorAll('[data-count]')){
+       const count=data.counts[b.dataset.count]||0;
+       b.textContent=fmt(count);
+       b.parentElement.hidden=!count&&['error','pending','unavailable'].includes(b.dataset.count);
+     }
+     fresh.textContent='Обновлено в '+new Date().toLocaleTimeString('ru-RU');
+   }catch{
+     fresh.textContent='Нет связи. Повторяем…';
+   }finally{
+     pending=false;
+     timer=setTimeout(update,3000);
+   }
+ }
+ document.addEventListener('visibilitychange',update);
+ update();
+})();
+</script>

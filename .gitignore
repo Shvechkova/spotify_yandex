@@ -1,0 +1,28 @@
+# Окружение и настройки развёртывания
+.venv/
+.env
+.env.local
+.env.*
+!.env.example
+*.pem
+*.key
+*.dump
+*.sql.gz
+*.tar.gz
+*.log
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Одноразовые выгрузки прототипа
+prototypes/_dump-*.json

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Код для Яндекса{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="eyebrow">Яндекс Музыка / Подтверждение</div>
+  <h1>Введите код в Яндексе</h1>
+  <p>Вставьте код на странице Яндекса. Подтвердите только доступ к каталогу и чтение и изменение плейлистов. Если видите платежи или другие права, отмените вход.</p>
+  <div class="codebox" data-seconds="{{ секунд|default(300) }}" data-interval="{{ интервал|default(5) }}">
+    <code id="short-code" dir="ltr">{{ код }}</code>
+    <button class="ghost" type="button" id="copy-code" hidden>Скопировать код</button>
+    <small id="timer"></small>
+  </div>
+  <p id="copy-note" role="status" hidden></p>
+  <p><a id="open-yandex" class="cta" href="{{ адрес }}" target="_blank" rel="noopener noreferrer">Открыть страницу Яндекса ↗</a></p>
+  <p>На экране будет написано «Приложение Яндекс.Музыка». <a href="/connections/target/warning">Почему так?</a></p>
+  <p>Не закрывайте эту страницу. После подтверждения вернитесь сюда, и мы проверим подключение.</p>
+  <p role="status" id="состояние" class="notice">Ждём подтверждения…</p>
+  <div class="buttons"><a id="renew" href="/connections/target/warning" hidden>Получить новый код</a>
+  <a href="/connections">К подключениям</a></div>
+</div>
+<script>
+(() => {
+  const box = document.querySelector('.codebox');
+  const code = document.getElementById('short-code');
+  const copy = document.getElementById('copy-code');
+  const note = document.getElementById('copy-note');
+  const timer = document.getElementById('timer');
+  const status = document.getElementById('состояние');
+  const interval = Number(box.dataset.interval) * 1000;
+  const end = Date.now() + Number(box.dataset.seconds) * 1000;
+  let polling = false, stopped = false, next = Date.now() + interval, timeout;
+  copy.hidden = false;
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      note.textContent = 'Код скопирован. Теперь откройте Яндекс.';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      note.textContent = 'Код выделен. Выберите «Копировать» в меню браузера.';
+    }
+    note.hidden = false;
+  };
+  function tick() {
+    const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    timer.textContent = s ? 'Код действует ещё ' + Math.floor(s/60) + ':' + String(s%60).padStart(2,'0') : 'Время ввода вышло';
+    if (!s) document.getElementById('renew').hidden = false;
+  }
+  tick();
+  const clock = setInterval(tick, 1000);
+  async function check() {
+    if (stopped || polling || document.hidden) return;
+    clearTimeout(timeout);
+    if (Date.now() < next) {
+      timeout = setTimeout(check, next - Date.now());
+      return;
+    }
+    polling = true;
+    try {
+      const response = await fetch('/connections/target/status', {cache:'no-store',signal:window.AbortSignal?.timeout?.(20000)});
+      if (response.redirected) return location.replace('/connections');
+      const data = await response.json();
+      if (data.status === 'connected') return location.replace('/connections');
+      if (data.status === 'scope_mismatch') return location.replace('/connections?reason=target_scope');
+      if (['expired','none'].includes(data.status)) {
+        stopped = true;
+        clearInterval(clock);
+        box.hidden = note.hidden = document.getElementById('open-yandex').hidden = true;
+        document.getElementById('renew').hidden = false;
+        status.textContent = 'Код больше не действует. Получите новый и повторите вход.';
+        return;
+      }
+      if (data.status !== 'awaiting') throw new Error();
+      status.textContent = 'Ждём подтверждения…';
+    } catch {
+      status.textContent = 'Не удалось проверить подключение. Попробуем ещё раз автоматически.';
+    } finally {
+      polling = false;
+      if (!stopped) {
+        next = Date.now() + interval;
+        timeout = setTimeout(check, interval);
+      }
+    }
+  }
+  document.addEventListener('visibilitychange', check);
+  check();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spotify → Яндекс Музыка</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:760px;font-family:var(--font-sans,Arial,sans-serif);color:var(--foreground,inherit)}
+nav{display:flex;gap:6px;margin:6px 0 14px}button{cursor:pointer;border:none;font:inherit;font-weight:600;font-size:14px;padding:11px 16px;border-radius:30px}
+nav button{flex:1;background:var(--secondary,#eee);color:var(--foreground,#222);border:1px solid var(--border,#aaa)}
+nav [aria-pressed=true]{background:var(--foreground,#222);color:var(--background,white)}
+section{padding:16px;background:#131519;color:#fafaf7;border-radius:var(--radius,18px);text-align:center;overflow:hidden}
+header,footer{display:flex;align-items:center;justify-content:space-between;font:11px var(--font-mono,monospace);letter-spacing:1px}
+header{color:#babec6}h1{font-size:clamp(23px,4.7vw,34px);letter-spacing:-.04em;margin:28px 0 6px}
+p{font-size:14px;color:#b8bbc0;margin:0;line-height:1.5}svg{display:block;width:100%;margin:12px auto}
+#toggle{background:#ffdb46;color:#171719;margin:10px auto 16px;padding:14px 23px}
+footer{color:#a7abb2;letter-spacing:0;border-top:1px solid #ffffff25;padding-top:13px}
+.off .target{filter:grayscale(1);opacity:.48}.off .join{opacity:0}.target,.join{transition:all .4s}
+@media(max-width:480px){nav button{font-size:12px;padding:10px 3px}section{padding:13px}svg{width:111%;margin-left:-5.5%}svg text{font-size:21px}footer{font-size:10px}header{font-size:10px}}
+</style>
+<nav><button>Волна</button><button>Винил</button><button>Кассета</button></nav>
+<section>
+<header><span>SPOTIFY → ЯНДЕКС МУЗЫКА</span><span id="num"></span></header>
+<h1></h1><p></p>
+<svg viewBox="0 0 660 255" role="img" aria-label="Соединение Spotify и Яндекс Музыки"></svg>
+<button id="toggle"></button>
+<footer><span>Демо подключения</span><span>Перенос ещё недоступен</span></footer>
+</section>
+<script>
+const $=s=>document.querySelector(s),many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+const green='#38e782', yellow='#ffda44'
+let mode=0,connected=true
+function badge(x,c,left){
+return '<g transform="translate('+x+' 115)"><circle r="41" fill="'+c+'"/>'+(left?many(3,i=>'<path d="M'+(-24+i*3)+' '+(-12+i*11)+' q23 -7 '+(48-i*5)+' 4" stroke="#101214" stroke-width="'+(6-i)+'" stroke-linecap="round" fill="none"/>'):many(16,i=>'<path transform="rotate('+i*22.5+')" d="M-4 0 L0 -'+(i%2?21:31)+' L4 0Z" fill="#141414"/>'))+'</g>'}
+function disc(x,c,left){
+return '<g transform="translate('+x+' 115)"><circle r="98" fill="url(#vinyl)" stroke="#55595d"/>'+many(15,i=>'<circle r="'+(46+i*3.25)+'" stroke="#ffffff22" fill="none"/>')+'<circle r="91" fill="none" stroke="'+c+'" stroke-width="2" stroke-dasharray="65 507" transform="rotate('+(left?130:-48)+')"/></g>'+badge(x,c,left)}
+function draw(){
+const vinyl=mode===1,tape=mode===2,a=vinyl?225:tape?205:110,b=660-a
+let art='<defs><linearGradient id="mix"><stop stop-color="'+green+'"/><stop offset="1" stop-color="'+yellow+'"/></linearGradient><linearGradient id="vinyl" x2="95%" y2="35%"><stop stop-color="#53565c"/><stop offset=".35" stop-color="#08090a"/><stop offset=".72" stop-color="#33363a"/><stop offset="1" stop-color="#09090b"/></linearGradient></defs>'
+if(!mode)art+=many(31,i=>'<path d="M110 115 C215 '+(-130+i*12)+' 415 '+(356-i*12)+' 550 115" stroke="url(#mix)" opacity=".32" fill="none" class="'+(i%5?'join':'')+'"/>')
+if(vinyl)art+='<g class="join"><path d="M225 114 Q330 -65 435 114 M225 114 Q330 293 435 114" stroke="url(#mix)" stroke-width="3" fill="none"/></g>'
+if(tape)art+='<rect x="89" y="12" width="482" height="196" rx="18" fill="#292c31" stroke="#606267"/><rect x="106" y="30" width="448" height="146" rx="8" fill="#101214"/>'+many(4,i=>'<circle cx="'+(i%2?556:104)+'" cy="'+(i<2?24:195)+'" r="4" fill="#85878a"/>')+'<path d="M168 194 H492" stroke="url(#mix)" stroke-width="6"/><rect x="205" y="63" width="250" height="104" rx="50" stroke="url(#mix)" stroke-width="3" fill="none" class="join"/>'+many(17,i=>'<path d="M'+(270+i*7.5)+' 115 v-'+(i%4?9:22)+'" stroke="#ddd" stroke-width="2"/>')
+const icon=vinyl?disc:badge
+art+=icon(a,green,true)+'<g class="target">'+icon(b,yellow,false)+'</g>'
+if(!tape)art+='<circle cx="330" cy="115" r="23" fill="#16181c" stroke="#676a6e"/><path d="'+(connected?'M320 115 l7 7 14 -15':'M320 115 h20 M330 105 v20')+'" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/>'
+art+='<g font-family="Arial" font-size="17" font-weight="600" text-anchor="middle"><text x="'+a+'" y="242" fill="'+green+'">Spotify</text><text x="'+b+'" y="242" fill="'+yellow+'" class="target">Яндекс Музыка</text></g>'
+$('svg').innerHTML=art
+$('section').classList.toggle('off',!connected)
+$('h1').textContent=connected?'Оба аккаунта подключены':'Подключите Яндекс Музыку'
+$('p').textContent=connected?'Музыка в обеих библиотеках осталась без изменений.':'Вы уже вошли через Spotify. Остался второй аккаунт.'
+$('#toggle').textContent=connected?'Отключить Яндекс Музыку':'Подключить Яндекс Музыку'
+$('#toggle').style.background=connected?'#e7e8eb':yellow
+$('#num').textContent='0'+(mode+1)+' / 03'
+document.querySelectorAll('nav button').forEach((el,i)=>{el.setAttribute('aria-pressed',mode===i);el.onclick=()=>{mode=i;draw()}})
+}
+$('#toggle').onclick=()=>{connected=!connected;draw()};draw()
+</script></html>

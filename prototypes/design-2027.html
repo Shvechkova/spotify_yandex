@@ -1,0 +1,532 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Пульс · Дизайн 2027</title><style>
+body{margin:0 auto;max-width:1180px;font:14px var(--font-sans,Arial,sans-serif);color:var(--foreground,#282635)}
+nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 12px}
+nav button,nav select{border:1px solid var(--border,#bbb);background:var(--secondary,#eee);border-radius:24px;padding:10px 13px;color:var(--foreground,#222);font:600 13px Arial;cursor:pointer}
+nav [aria-pressed=true]{background:var(--foreground,#18171e);color:var(--background,#fff)}
+nav select{margin-left:auto}#screen{border-radius:var(--radius,18px);overflow:hidden}
+@media(max-width:500px){nav select{width:100%}nav button{flex:1;padding:10px 5px}}
+.deck{--ink:#f9f7ff;--sub:#bcb6ca;--paper:#100e16;--panel:#1a1723;--line:#35303f;--hot:#ddbcff;--btn:#21092e;--field:#23202c;--cover:#f964c6;--mark:#c8b7ff;--back:#20182e;--cut:#6436c8;--title:#fff;--face:"Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 81% 25%,#41245766,transparent 46%),var(--paper);color:var(--ink);font:16px/1.48 var(--face);padding:0 clamp(16px,4%,54px);max-width:1220px;margin:auto;overflow-wrap:anywhere;container-type:inline-size}
+.deck,.deck *{box-sizing:border-box}
+.deck[data-look=library]{--paper:#f0f5ff;--ink:#111b38;--sub:#4c5976;--line:#cbd9f2;--panel:#ffffffcb;--hot:#184fdf;--btn:#fff;--back:#e1eaff;--title:#101832;--cover:#60c4ff;--cut:#3913cd;--mark:#c2d4ff;--field:#fff;background:radial-gradient(ellipse at 70% 20%,#cbdcff,transparent 46%),var(--paper)}
+.deck[data-look=studio]{--paper:#101210;--ink:#fafafa;--sub:#b2b7ae;--line:#373b32;--panel:#191c17;--hot:#c0fc43;--btn:#161617;--field:#292e24;--back:#232925;--cover:#69ffae;--cut:#365518;--mark:#c1fc44;--title:#fff;background:var(--paper);--face:Arial,sans-serif}
+.deck header,.deck footer,.row,.buttons,.brand,.deck .route{display:flex;align-items:center;gap:12px}
+.deck header,.deck footer,.row{justify-content:space-between}
+.deck header{min-height:77px;border-bottom:1px solid var(--line)}
+.deck .brand{font-size:23px;letter-spacing:-1.1px;font-weight:800;color:var(--ink);gap:7px;text-decoration:none}
+.brand svg,.route b,.eyebrow,.deck a{color:var(--hot)}
+.deck footer,.deck .route,.deck small{font-size:13px;font-weight:500;color:var(--sub)}
+.deck footer{padding:21px 0;border-top:1px solid var(--line);margin-top:42px}
+.deck main{padding-top:32px}
+.deck h1,.deck h2,.deck h3,.deck p,.deck dl{margin:0}
+.deck h1,.deck h2,.deck h3{line-height:1.07;letter-spacing:-.045em;font-weight:800;text-wrap:balance}
+.deck h1{font-size:clamp(32px,5.6cqw,63px);margin:10px 0 22px}
+.deck h2{font-size:clamp(23px,3.8cqw,36px);margin-bottom:14px}
+.deck h3{font-size:20px}
+.deck p{color:var(--sub);margin:10px 0 18px;max-width:64ch}
+.deck form{margin:0}
+.deck button,.deck .cta,.deck select{appearance:auto;display:inline-flex;align-items:center;justify-content:center;gap:10px;max-width:100%;padding:13px 22px;border:0;border-radius:32px;font:700 15px/1.35 var(--face);color:var(--btn);background:var(--hot);cursor:pointer;text-decoration:none;text-align:center;transition:filter .15s}
+.deck[data-look=studio] :is(button,.cta,select){border-radius:4px}
+.deck[data-look=library] :is(button,.cta,select,.card,.hero){border-radius:12px}
+.deck button:hover,.deck .cta:hover{filter:brightness(.88)}
+.deck :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.deck select,.deck .ghost{background:var(--field);color:var(--ink);border:1px solid var(--line);font-size:14px;padding:11px 15px}
+.deck select{min-width:0;max-width:100%;text-align:left;text-overflow:ellipsis}
+.deck a:not(.cta,.brand){font-weight:600;text-underline-offset:3px}
+
+.deck .hero{display:grid;grid-template-columns:52% 48%;align-items:center;position:relative}
+.hero .copy{position:relative;z-index:1;padding:3cqw 0 4cqw}
+.hero h1{font-size:clamp(38px,8cqw,97px);letter-spacing:-.069em;line-height:.98;margin:22px 0;font-weight:750}
+.hero em{color:var(--hot);font-style:normal}
+.hero p{max-width:34ch;margin-bottom:26px;font-size:clamp(15px,1.9cqw,20px)}
+.deck .hero .cta{padding:16px 24px;font-size:16px}
+.cta span{margin-left:10px;font-size:19px}
+.eyebrow,.deck .eyebrow{font:650 12px/1.5 var(--face);text-transform:uppercase;letter-spacing:1.55px}
+.eyebrow i{display:inline-block;width:7px;height:7px;border-radius:100%;margin-right:5px;background:var(--hot);vertical-align:2px;box-shadow:0 0 12px var(--hot)}
+.art{display:block;width:113%;margin-left:-9%;pointer-events:none;filter:drop-shadow(0 14px 30px #17033433)}
+@media(prefers-reduced-motion:no-preference){.art{animation:drift 7s ease-in-out infinite alternate}@keyframes drift{to{transform:translateY(-7px) rotate(3deg)}}}
+.deck[data-look=library] .hero .copy{order:2;padding-left:4cqw}
+.deck[data-look=library] .hero h1{font-size:7.3cqw;letter-spacing:-.055em;font-weight:650}
+.deck[data-look=library] .art{margin-left:-6%;width:108%}
+.deck[data-look=studio] .hero h1{text-transform:uppercase;font-size:7.2cqw;letter-spacing:-.065em;font-weight:900}
+.deck[data-look=studio] .hero{background-image:linear-gradient(#aaa1 1px,transparent 1px),linear-gradient(90deg,#aaa1 1px,transparent 1px);background-size:35px 35px}
+.deck[data-look=studio] .hero em{font-style:italic}
+.deck .card,.deck .предупреждение,.deck .код{border-radius:22px}
+.deck[data-look=studio] .card{border-radius:5px}
+.deck[data-look=library] .card{box-shadow:0 10px 24px #1328680a;border-color:white}
+.steps,.pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:30px}
+.steps article{border-top:1px solid var(--line);padding-top:14px}
+.steps h3{margin:9px 0 0}.steps p{font-size:14px;margin-bottom:0}
+.pair{grid-template-columns:repeat(2,minmax(0,1fr));margin:22px 0}
+.card,.notice,.предупреждение{padding:clamp(18px,3cqw,32px);border:1px solid var(--line);background:var(--panel);margin:18px 0}
+.pair .card{margin:0;display:flex;flex-direction:column;align-items:start}
+.pair .card p{flex:1}
+.disc{display:grid;place-items:center;width:53px;height:53px;border-radius:50%;background:#21da79;color:#121216;font-size:30px;font-weight:bold;margin:0 0 20px}
+.disc.ya{background:#ffdf3f;font-size:40px}
+.narrow{max-width:740px;margin:auto}
+.deck .notice,.deck .объяснение{border-left:5px solid var(--hot);padding:14px 18px;background:var(--panel);color:var(--ink)}
+.deck dt{font-weight:bold;font-size:18px}.deck dd{margin:6px 0 18px;color:var(--sub)}.deck dd:last-child{margin:0}
+.deck .код{background:var(--back);color:var(--title);font:bold clamp(28px,7cqw,64px) monospace;letter-spacing:.09em;padding:34px 12px;text-align:center;user-select:all;border:1px solid var(--line)}
+.buttons,.row{flex-wrap:wrap}
+.deck .buttons{margin:14px 0}
+.deck .meta,.deck time{font-size:13px;color:var(--sub)}
+.deck .track,.history,.deck summary{padding:16px 0;border-top:1px solid var(--line)}
+.deck summary{cursor:pointer;font-size:18px;font-weight:bold}
+.deck summary span{float:right;color:var(--hot)}
+.deck .track{display:grid;grid-template-columns:42px 1fr;gap:14px;align-items:start}
+.track>div{min-width:0}.track .buttons{margin-bottom:0}.track select{flex:1 1 270px}
+.cover{aspect-ratio:1;background:repeating-radial-gradient(circle at 75% 100%,var(--cut) 0 3px,var(--cover) 4px 7px)}
+.track:nth-child(odd) .cover{background:repeating-linear-gradient(45deg,var(--hot) 0 6px,var(--mark) 6px 10px)}
+.deck .scroll{overflow:auto}.deck table{border-collapse:collapse;font-size:14px;white-space:nowrap;width:100%}.deck td,.deck th{border:1px solid var(--line);padding:12px;background:var(--panel);text-align:left}
+.deck th{background:var(--back);color:var(--title)}.deck td:first-child{max-width:180px;white-space:normal}
+@container(max-width:600px){
+.deck header{min-height:62px}.deck .route{font-size:11px;gap:4px}.deck .brand{font-size:19px}.brand svg{width:25px}
+.deck main{padding-top:18px}.deck .hero,.steps,.pair{grid-template-columns:1fr}
+.deck .hero .copy,.deck[data-look=library] .hero .copy{padding:0;order:2;text-align:center}.deck .hero h1,.deck[data-look] .hero h1{font-size:clamp(33px,10.6cqw,54px);margin:10px 0}.hero em br{display:none}.hero em br:after{content:" "}.hero .eyebrow{display:none}.deck .hero p{margin:12px auto 19px}.deck .hero .art,.deck[data-look=library] .hero .art{width:63%;max-width:248px;margin:0 auto}
+.hero p{margin-bottom:16px}.art{width:86%;max-width:335px;justify-self:center;margin:0}
+.deck .buttons>*{max-width:100%}.deck footer{font-size:11px;margin-top:25px}.steps{gap:16px}
+}
+@container(max-width:365px){.deck .route{display:none}.deck .hero .cta{font-size:14px;padding:12px}.deck .track{grid-template-columns:1fr}.track .cover{display:none}}
+
+
+.deck [hidden]{display:none!important}
+.deck .codebox{padding:24px 12px;display:grid;justify-items:center;gap:14px;background:var(--back);border-radius:22px;border:1px solid var(--line)}
+.deck .codebox code{font:700 clamp(25px,7cqw,60px)/1.2 monospace;color:var(--hot);letter-spacing:.08em;user-select:all;max-width:100%}
+.deck #copy-note{color:var(--hot)}
+.deck .art{max-width:114%}
+.deck #find{display:block;width:100%;border:1px solid var(--line);border-radius:14px;background:var(--field);color:var(--ink);font:inherit;padding:12px 16px;margin:18px 0}
+.deck #find::placeholder{color:var(--sub)}
+.deck .edit summary{font-size:14px;color:var(--hot);font-weight:600;border:0;padding:5px 0}
+.deck .schedule summary{font-size:16px}
+.deck form.buttons{flex-wrap:wrap}
+.deck .card h2{margin-top:7px}
+.deck .group:last-of-type{margin-bottom:18px}
+.deck .hero .cta{min-height:54px}
+@container(max-width:600px){.deck select{font-size:16px}.deck .buttons{gap:9px}.deck .ghost{min-height:44px}.deck .hero .cta{width:100%;max-width:342px}}</style>
+<nav aria-label="Концепция"><button>Пульс</button><button>Воздух</button><button>Рейв</button>
+<select aria-label="Экран"><option>01 · Главная</option><option>02 · Подключения</option><option>03 · Доступ</option><option>04 · Код Яндекса</option><option>05 · Перенос и история</option><option>06 · Админка</option></select></nav>
+<div id="screen"></div>
+<template>
+
+<div class="deck">
+<header>
+<a class="brand" href="/"><svg width="35" height="28" viewBox="0 0 40 30" aria-hidden="true"><path fill="currentColor" d="M0 15Q4 3 8 15T16 15T24 15T32 15T40 15" fill-rule="evenodd" style="fill:none;stroke:currentColor;stroke-width:6"/></svg>Пульс</a>
+<span class="route">Spotify <b>→</b> Яндекс Музыка</span>
+</header>
+<main>
+
+<section class="hero">
+<div class="copy">
+<div class="eyebrow"><i></i> Перенос музыки</div>
+<h1>Твои лайки.<br><em>В двух <br>сервисах.</em></h1>
+<p>Перенеси любимые треки из Spotify в Яндекс.Музыку. Новые лайки можно добавлять автоматически.</p>
+<a class="cta" href="/login"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="currentColor"/><path d="M5 8Q12 6 19 9M6 12Q12 10 18 13M7 16Q12 14 17 17" fill="none" stroke="var(--hot)" stroke-width="1.7" stroke-linecap="round"/></svg> Войти через Spotify <span aria-hidden="true">↗</span></a>
+</div>
+<canvas class="art" width="1040" height="1000" aria-hidden="true"></canvas>
+<script>
+(() => {
+  const canvas = document.currentScript.previousElementSibling;
+  const g = canvas.getContext("2d");
+  const {sin,cos,PI}=Math, tau=2*PI;
+  const palettes = {
+    pulse:['#481378','#9945ff','#f99eff','#ffeaff','#f96cf6','#a633ed','#6033fe','#8fb6ff','#f9eaff','#e255f4','#5f0c98'],
+    library:['#04259c','#1965ed','#4dd9ef','#ecfaff','#eee8ff','#9891ff','#5b59fc','#07a4fa','#b7f9ff','#7382f7','#06209d'],
+    studio:['#18422e','#00a749','#99f949','#eeffc3','#ceff26','#51d10a','#08b47e','#38f9ac','#f6ffc6','#a2ff00','#096040']
+  };
+  function render(){
+    const mode=canvas.closest('.deck').dataset.look||'pulse', palette=palettes[mode];
+    g.setTransform(2,0,0,2,520,490);
+    g.clearRect(-260,-245,520,500);
+    g.save();
+    g.rotate(mode==='studio'?-.24:-.18);
+    const layers=[];
+    for(let i=0;i<620;i++){
+      const t=tau*i/620;
+      let x=159*sin(t)**3,y=-10*(13*cos(t)-5*cos(2*t)-2*cos(3*t)-cos(4*t))-22;
+      let z=sin(t*2+.4),a=t*3.2;
+      if(mode==='library'){
+        x=145*sin(t);y=106*sin(2*t);z=cos(t);a=t*2;
+      }
+      if(mode==='studio'){
+        x=198*(2*i/620-1);y=46*sin(2*t);a=PI/2;z=sin(t*3);
+      }
+      layers.push({x,y,z,a,t})
+    }
+    layers.sort((p,q)=>p.z-q.z);
+    for(const {x,y,z,a,t} of layers){
+      g.save();g.translate(x,y);
+      const r=mode==='studio'?24+88*Math.abs(sin(2.5*t))**2:52+10*cos(3*t)+6*z;
+      g.rotate(mode==='studio'?0:.54*sin(3*t));
+      const grad=g.createLinearGradient(-r,-r,r,r);
+      palette.forEach((c,i)=>grad.addColorStop(i/(palette.length-1),c));
+      g.fillStyle=grad;
+      g.beginPath();g.ellipse(0,0,mode==='studio'?3:r*.93,r*1.1,0,0,tau);g.fill();
+      g.fillStyle='rgba(16,0,43,'+(.24*(1-z))+')';g.fill();
+      g.lineWidth=.68;g.strokeStyle='rgba(255,255,255,.32)';g.stroke();
+      g.restore();
+    }
+    g.restore();
+  }
+  render();
+  new MutationObserver(render).observe(canvas.closest('.deck'),{attributes:true,attributeFilter:['data-look']});
+})();
+</script>
+</section>
+<section class="steps">
+<article><div class="eyebrow">01</div><h3>Подключи аккаунты</h3><p>Сначала Spotify, затем Яндекс Музыку.</p></article>
+<article><div class="eyebrow">02</div><h3>Сравни записи</h3><p>Выбери нужную версию, если их несколько.</p></article>
+<article><div class="eyebrow">03</div><h3>Подтверди перенос</h3><p>Лайки в Spotify останутся на месте.</p></article>
+</section>
+</main>
+<footer><span>Пульс</span><span>Только добавляем лайки</span></footer>
+</div>
+
+</template><template>
+
+<div class="deck">
+<header>
+<a class="brand" href="/"><svg width="35" height="28" viewBox="0 0 40 30" aria-hidden="true"><path fill="currentColor" d="M0 15Q4 3 8 15T16 15T24 15T32 15T40 15" fill-rule="evenodd" style="fill:none;stroke:currentColor;stroke-width:6"/></svg>Пульс</a>
+<span class="route">Spotify <b>→</b> Яндекс Музыка</span>
+</header>
+<main>
+  <div class="eyebrow">01 / Аккаунты</div>
+  <h1>Подключения</h1>
+
+
+
+  <p id="письмо" class="объяснение" hidden></p>
+
+  <div class="pair">
+  <section class="card"><span class="disc" aria-hidden="true">≋</span>
+    <h2>Spotify <small>источник</small></h2>
+    <p>Подключено.</p>
+
+      <form method="post" action="/connections/source/disconnect">
+        <button class="ghost" type="submit">Отключить Spotify</button>
+      </form>
+
+  </section>
+
+  <section class="card"><span class="disc ya" aria-hidden="true">✷</span>
+    <h2>Яндекс.Музыка <small>приёмник</small></h2>
+    <p>Не подключено.</p>
+
+      <p><a class="cta" href="/connections/target/warning">Подключить Яндекс.Музыку</a></p>
+
+  </section>
+
+  </div>
+  <div class="row">
+  <form method="post" action="/logout"><button class="ghost" type="submit">Выйти</button></form></div>
+
+
+</main>
+<footer><span>Пульс</span><span>Только добавляем лайки</span></footer>
+</div>
+
+</template><template>
+
+<div class="deck">
+<header>
+<a class="brand" href="/"><svg width="35" height="28" viewBox="0 0 40 30" aria-hidden="true"><path fill="currentColor" d="M0 15Q4 3 8 15T16 15T24 15T32 15T40 15" fill-rule="evenodd" style="fill:none;stroke:currentColor;stroke-width:6"/></svg>Пульс</a>
+<span class="route">Spotify <b>→</b> Яндекс Музыка</span>
+</header>
+<main>
+  <div class="narrow"><div class="eyebrow">Яндекс Музыка / Доступ</div>
+  <h1>Прежде чем подключать Яндекс.Музыку</h1>
+  <p>Перед продолжением проверьте, какие права запросит Яндекс и как можно отозвать доступ.</p>
+
+  <dl class="предупреждение">
+
+      <dt>На экране будет чужое имя</dt>
+      <dd>Яндекс покажет «Приложение Яндекс.Музыка», а не название этого сервиса. Это не подмена и не ошибка: официального способа подключить сторонний сервис к Яндекс.Музыке не существует, поэтому используется механизм официального приложения.</dd>
+
+      <dt>В списке прав будут платежи</dt>
+      <dd>Вы увидите доступ к данным Яндекс ID, проведение электронных платежей и историю платежей, умный дом. Эти права принадлежат официальному приложению целиком, и запросить меньше технически нечем.</dd>
+
+      <dt>Что сервис делает на самом деле</dt>
+      <dd>Читает вашу библиотеку и ставит лайки после подтверждения плана или по включённому вами расписанию. Платежи и умный дом не используются никогда.</dd>
+
+      <dt>Как отозвать доступ</dt>
+      <dd>id.yandex.ru → управление аккаунтом → подключённые приложения. Учтите: там подключение будет значиться под именем официального приложения, потому что выдано оно ему.</dd>
+
+  </dl>
+
+  <div class="buttons"><form method="post" action="/connections/target/warning">
+    <button type="submit">Понятно, продолжить</button>
+  </form>
+  <p><a href="/connections">Отмена</a></p></div></div>
+</main>
+<footer><span>Пульс</span><span>Только добавляем лайки</span></footer>
+</div>
+
+</template><template>
+
+<div class="deck">
+<header>
+<a class="brand" href="/"><svg width="35" height="28" viewBox="0 0 40 30" aria-hidden="true"><path fill="currentColor" d="M0 15Q4 3 8 15T16 15T24 15T32 15T40 15" fill-rule="evenodd" style="fill:none;stroke:currentColor;stroke-width:6"/></svg>Пульс</a>
+<span class="route">Spotify <b>→</b> Яндекс Музыка</span>
+</header>
+<main>
+<div class="narrow">
+  <div class="eyebrow">Яндекс Музыка / Подтверждение</div>
+  <h1>Введите код в Яндексе</h1>
+  <p>Скопируйте код и вставьте его на странице Яндекса. Проверьте аккаунт и подтвердите доступ.</p>
+  <div class="codebox" data-seconds="300" data-interval="5">
+    <code id="short-code" dir="ltr">demo1234</code>
+    <button class="ghost" type="button" id="copy-code" hidden>Скопировать код</button>
+    <small id="timer"></small>
+  </div>
+  <p id="copy-note" role="status" hidden></p>
+  <p><a id="open-yandex" class="cta" href="#" target="_blank" rel="noopener noreferrer">Открыть страницу Яндекса ↗</a></p>
+  <p>На экране будет написано «Приложение Яндекс.Музыка». <a href="/connections/target/warning">Почему так?</a></p>
+  <p>Не закрывайте эту страницу. После подтверждения вернитесь сюда, и мы проверим подключение.</p>
+  <p role="status" id="состояние" class="notice">Ждём подтверждения…</p>
+  <div class="buttons"><a id="renew" href="/connections/target/warning" hidden>Получить новый код</a>
+  <a href="/connections">К подключениям</a></div>
+</div>
+
+</main>
+<footer><span>Пульс</span><span>Только добавляем лайки</span></footer>
+</div>
+
+</template><template>
+
+<div class="deck">
+<header>
+<a class="brand" href="/"><svg width="35" height="28" viewBox="0 0 40 30" aria-hidden="true"><path fill="currentColor" d="M0 15Q4 3 8 15T16 15T24 15T32 15T40 15" fill-rule="evenodd" style="fill:none;stroke:currentColor;stroke-width:6"/></svg>Пульс</a>
+<span class="route">Spotify <b>→</b> Яндекс Музыка</span>
+</header>
+<main>
+<a href="/connections">← Подключения</a>
+<h1 style="margin-top:20px">Перенос лайков</h1>
+<p>Добавляем лайки в Яндекс Музыку. В Spotify всё остаётся на месте.</p>
+
+<div class="buttons"><form method="post" action="/sync/allow"><button class="ghost">Обновить разрешение</button></form>
+
+
+<form method="post"><button name="action" value="preview">Проверить без записи</button></form>
+
+</div>
+
+<details class="schedule"><summary>Расписание · каждые 30 мин</summary><form method="post"><div class="buttons"><label for="interval">Добавлять новые совпадения</label>
+<select id="interval" name="minutes"><option value="0" >Выключено</option><option value="15" >Каждые 15 мин</option><option value="30" selected>Каждые 30 мин (рекомендуем)</option><option value="60" >Каждые 60 мин</option><option value="1440" >Каждые 1440 мин</option></select>
+<button name="action" value="schedule">Сохранить</button></div></form></details>
+
+
+
+<section class="card"><div class="eyebrow">05.01.2027 12:30 UTC</div><h2>План · 5</h2>
+
+<input type="search" id="find" placeholder="Трек или исполнитель" aria-label="Поиск по трекам"><p id="empty" hidden>Ничего не найдено</p>
+
+
+
+<details class="group" open>
+<summary><span>1</span>Проверьте версию</summary>
+
+<div class="track" data-song="Северный свет — Между нами"><span class="cover" aria-hidden="true"></span><div><strong>Северный свет — Между нами</strong> · 3:16
+
+
+
+<form method="post" class="buttons"><input type="hidden" name="rid" value="1"><input type="hidden" name="sid" value="1">
+<select aria-label="Выбор для Северный свет — Между нами" name="choice" required><option value="">Выберите действие</option>
+<option value="1">Северный свет — Между нами · 3:16 · 1</option><option value="12">Северный свет — Между нами Live · 3:16 · 12</option>
+<option value="skip">Больше не предлагать</option></select><button name="action" value="choose">Выбрать</button></form>
+
+
+</div></div>
+
+</details>
+
+
+
+
+
+
+
+
+
+
+<details class="group" open>
+<summary><span>2</span>К добавлению</summary>
+
+<div class="track" data-song="Ночной автобус — Город спит"><span class="cover" aria-hidden="true"></span><div><strong>Ночной автобус — Город спит</strong> · 3:16
+
+
+<details class="edit"><summary>Изменить выбор</summary>
+<form method="post" class="buttons"><input type="hidden" name="rid" value="1"><input type="hidden" name="sid" value="2">
+<select aria-label="Выбор для Ночной автобус — Город спит" name="choice" required><option value="">Выберите действие</option>
+
+<option value="skip">Больше не предлагать</option></select><button name="action" value="choose">Выбрать</button></form>
+</details>
+
+</div></div>
+
+<div class="track" data-song="Апрель — Море внутри"><span class="cover" aria-hidden="true"></span><div><strong>Апрель — Море внутри</strong> · 3:16
+
+
+<details class="edit"><summary>Изменить выбор</summary>
+<form method="post" class="buttons"><input type="hidden" name="rid" value="1"><input type="hidden" name="sid" value="3">
+<select aria-label="Выбор для Апрель — Море внутри" name="choice" required><option value="">Выберите действие</option>
+
+<option value="skip">Больше не предлагать</option></select><button name="action" value="choose">Выбрать</button></form>
+</details>
+
+</div></div>
+
+</details>
+
+
+
+
+
+
+
+<details class="group" open>
+<summary><span>1</span>Уже в Яндексе</summary>
+
+<div class="track" data-song="Контур — Воздух"><span class="cover" aria-hidden="true"></span><div><strong>Контур — Воздух</strong> · 3:16
+
+
+</div></div>
+
+</details>
+
+
+
+
+
+
+
+<details class="group" open>
+<summary><span>1</span>Не найден</summary>
+
+<div class="track" data-song="Дельта — Свет"><span class="cover" aria-hidden="true"></span><div><strong>Дельта — Свет</strong> · 3:16
+
+
+</div></div>
+
+</details>
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+document.getElementById('find').oninput = function(){
+  const q=this.value.trim().toLocaleLowerCase();
+  let total=0;
+  document.querySelectorAll('.group').forEach(group=>{
+    let count=0;
+    for(const row of group.querySelectorAll('[data-song]')){
+      row.hidden=!row.dataset.song.toLocaleLowerCase().includes(q);
+      if(!row.hidden) count++;
+    }
+    group.hidden=!count;
+    group.querySelector('summary span').textContent=count;
+    if(q && count) group.open=true;
+    total+=count;
+  });
+  document.getElementById('empty').hidden=!!total;
+};
+</script>
+
+
+<form method="post"><input type="hidden" name="rid" value="1"><button name="action" value="confirm">Подтвердить весь план</button></form>
+
+</section><h2>История</h2><div class="row history"><a href="/sync?rid=1">План →</a><time>05.01.2027 12:30 UTC</time></div>
+
+</main>
+<footer><span>Пульс</span><span>Только добавляем лайки</span></footer>
+</div>
+
+</template><template>
+
+<div class="deck">
+<header>
+<a class="brand" href="/"><svg width="35" height="28" viewBox="0 0 40 30" aria-hidden="true"><path fill="currentColor" d="M0 15Q4 3 8 15T16 15T24 15T32 15T40 15" fill-rule="evenodd" style="fill:none;stroke:currentColor;stroke-width:6"/></svg>Пульс</a>
+<span class="route">Spotify <b>→</b> Яндекс Музыка</span>
+</header>
+<main>
+  <div class="eyebrow">Администрирование</div>
+  <h1>Доступы</h1>
+  <p>Всего учётных записей: 1</p>
+  <p>Средства доступа здесь не показываются — ни целиком, ни частично.</p>
+
+  <div class="scroll" tabindex="0" role="region" aria-label="Доступы к сервисам"><table>
+    <thead>
+      <tr>
+        <th rowspan="2">Учётная запись</th>
+        <th colspan="4">Spotify</th>
+        <th colspan="4">Яндекс.Музыка</th>
+      </tr>
+      <tr>
+        <th>состояние</th><th>выдан</th><th>истекает</th><th>использован</th>
+        <th>состояние</th><th>выдан</th><th>истекает</th><th>использован</th>
+      </tr>
+    </thead>
+    <tbody>
+
+        <tr>
+          <td>demo-01</td>
+
+  <td>
+    connected
+  </td>
+  <td>05.01.27</td>
+  <td>—</td>
+  <td>05.01.27</td>
+
+
+  <td>
+    connected
+  </td>
+  <td>05.01.27</td>
+  <td>—</td>
+  <td>05.01.27</td>
+
+        </tr>
+
+    </tbody>
+  </table></div>
+</main>
+<footer><span>Пульс</span><span>Только добавляем лайки</span></footer>
+</div>
+
+</template>
+<p style="font-size:12px;opacity:.8">Демо · Данные вымышлены. Кнопки переключают экраны без входа и записи.</p>
+<script>
+const host=document.getElementById('screen'), menu=document.querySelector('nav select'), buttons=document.querySelectorAll('nav button')
+let look=0
+function show(n){
+  menu.selectedIndex=n
+  const scene=document.querySelectorAll('template')[n].content.cloneNode(true)
+  scene.querySelector('.deck').dataset.look=['pulse','library','studio'][look]
+  host.replaceChildren(scene)
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===look)))
+}
+buttons.forEach((b,i)=>b.onclick=()=>{look=i;show(menu.selectedIndex)})
+menu.onchange=()=>show(menu.selectedIndex)
+host.onclick=e=>{
+  const a=e.target.closest('a'); if(!a)return
+  e.preventDefault()
+  show(({'/':0,'/login':1,'/connections':1,'/connections/target/warning':2,'#':4,'/sync':4})[a.getAttribute('href')]??4)
+}
+host.onsubmit=e=>{
+ e.preventDefault()
+ const form=e.target
+ if(menu.selectedIndex===4){
+  const button=e.submitter
+  if(button.value==='choose'){const sel=form.querySelector('select');form.replaceWith(sel.selectedOptions[0].textContent)}
+  else{button.textContent='Готово · демо';button.disabled=true}
+ }else show(menu.selectedIndex===2?3:0)
+}
+show(0)
+</script></html>

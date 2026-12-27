@@ -1,0 +1,13 @@
+# Доступ к Spotify для личного проекта
+
+Пульс читает лайки через Spotify Web API. Владелец приложения с Premium может добавить ещё пять аккаунтов в User Management. Если пользователя нет в списке, вход может пройти успешно, а запрос библиотеки вернёт 403.
+
+Актуальные условия описаны в [User Management](https://developer.spotify.com/personal/documentation/web-api/concepts/user-management) и [Access tiers](https://developer.spotify.com/personal/documentation/web-api/concepts/access-tiers). Для публичного продукта предусмотрена отдельная проверка Spotify.
+
+## Что это значит для Пульса
+
+- Оператор управляет доступом к приложению через Spotify Dashboard.
+- Для чтения библиотеки пользователь отдельно разрешает доступ к лайкам.
+- Публичный показ интерфейса доступен через автономное [демо](../demo.html) с вымышленными данными.
+
+[Исходное исследование квот](../research/spotify-api-quota.md) описывает условия на момент исследования.

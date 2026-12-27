@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Перенос лайков{% endblock %}
+{% macro duration(ms) %}{{ '%d:%02d'|format(ms//60000,ms//1000%60) if ms else '—' }}{% endmacro %}
+{% block content %}
+<h1>Перенос лайков</h1>
+{% if not source or not target %}
+<p>Подключите оба аккаунта.</p><a class="cta" href="/connections">К аккаунтам →</a>
+{% elif not source.library_read %}
+<form method="post" action="/sync/allow"><button>Разрешить чтение лайков Spotify</button></form>
+{% else %}
+{% if active %}{% include 'progress.html' %}
+{% elif run and run.phase=='plan' and editable %}
+{% set selected = rows|selectattr('status','in',['ready','retry'])|map(attribute='target')|select|unique|list|length %}
+<section class="card transfer">
+{% if run.message %}<p role="alert">{{run.message}}</p>{% endif %}
+<h2>К переносу · <span id="selected">{{selected}}</span></h2>
+<p>Добавим в Яндекс Музыку только выбранные треки. Дубли и уже поставленные лайки пропустим. Спорные можно разобрать позже.</p>
+<form method="post" id="transfer" {% if not selected %}hidden{% endif %}>
+<input type="hidden" name="rid" value="{{run.id}}">
+<input type="hidden" name="action" value="confirm">
+<button type="submit">Добавить лайки в Яндекс Музыку</button>
+</form>
+<a href="#find">Посмотреть треки ↓</a>
+</section>
+{% elif not run or run.phase != 'plan' %}
+<p>Сначала проверим совпадения. Лайки останутся без изменений.</p>
+<form method="post"><button name="action" value="preview">Подготовить перенос</button></form>
+{% endif %}
+{% if viewer and viewer.linked %}
+<p class="meta">Spotify · {{viewer.spotify}} → Яндекс Музыка{% if viewer.yandex %} · {{viewer.yandex}}{% endif %}</p>
+{% endif %}
+{% if not active or cfg.imported %}
+<details class="schedule"><summary>Настройки{% if cfg.minutes %} · каждые {{cfg.minutes}} мин{% endif %}</summary>
+{% if cfg.imported %}<form method="post"><div class="buttons"><label for="interval">Добавлять новые совпадения</label>
+<select id="interval" name="minutes">{% for m in [0,15,30,60,1440] %}<option value="{{m}}" {% if m==cfg.minutes %}selected{% endif %}>{{ ('Каждые ' ~ m ~ ' мин' ~ (' (рекомендуем)' if m==30 else '')) if m else 'Выключено' }}</option>{% endfor %}</select>
+<button name="action" value="schedule">Сохранить</button></div></form>{% endif %}
+{% if not active %}<form method="post" action="/sync/allow"><button class="ghost">Обновить разрешение Spotify</button></form>{% endif %}
+{% if not active and run and run.phase=='plan' %}<form method="post"><button class="ghost" name="action" value="preview">Подготовить план заново</button></form>{% endif %}
+</details>
+{% endif %}
+{% endif %}
+{% if run and run != active %}
+<section class="card"><div class="eyebrow">{{run.created.strftime('%d.%m.%Y %H:%M')}} UTC</div>
+{% if run.phase=='done' %}<h2>Добавлено лайков · {{rows|selectattr('status','equalto','added')|list|length}}</h2>
+{% else %}<h2>{{ names[run.phase] }} · {{rows|length}}</h2>{% endif %}
+{% if run.message and not (run.phase=='plan' and editable and source and target and source.library_read) %}<p role="status">{{run.message}}</p>{% endif %}
+{% if rows %}<input type="search" id="find" placeholder="Трек или исполнитель" aria-label="Поиск по трекам"><p id="empty" hidden>Ничего не найдено</p>{% endif %}
+{% for status in ['review','pending','error','ready','retry','existing','added','missing','unavailable','revoked','skip','gone'] %}
+{% set group = rows|selectattr('status','equalto',status)|list %}
+{% if group %}
+<details class="group" data-category="{{status}}" {% if status == 'pending' or rows|length < 8 %}open{% endif %}>
+<summary><span>{{group|length}}</span>{{ names[status] }}</summary>
+{% for i in group %}
+<div class="track" data-song="{{ label(i.track) }}"><span class="cover" aria-hidden="true"></span><div><strong>{{ label(i.track) }}</strong> · {{ duration(i.track.ms) }}
+{% if i.reason %}<div class="meta">{{i.reason}}</div>{% endif %}
+{% if editable and status=='missing' %}
+<div class="alternatives">
+<form method="post" action="/sync/options">
+<input type="hidden" name="rid" value="{{run.id}}"><input type="hidden" name="sid" value="{{i.source}}">
+<button class="ghost">Найти похожие</button>
+</form>
+<div role="status"></div>
+</div>
+{% endif %}
+{% for t in i.candidates if t.id==i.target %}<div class="meta">→ {{label(t)}} · {{duration(t.ms)}}</div>{% endfor %}
+{% if editable and status in ['review','ready','pending'] %}
+{% if status=="ready" %}<details class="edit"><summary>Изменить выбор</summary>{% endif %}
+<form method="post" class="buttons"><input type="hidden" name="rid" value="{{run.id}}"><input type="hidden" name="sid" value="{{i.source}}">
+<select aria-label="Выбор для {{label(i.track)}}" name="choice" required><option value="">Выберите действие</option>
+{% if status=='pending' %}<option value="retry">Проверить и повторить при отсутствии</option>
+{% else %}{% for t in i.candidates %}<option value="{{t.id}}">{{label(t)}} · {{duration(t.ms)}} · {{t.id}}</option>{% endfor %}{% endif %}
+<option value="skip">Больше не предлагать</option></select><button name="action" value="choose">Выбрать</button></form>
+{% if status=="ready" %}</details>{% endif %}
+{% endif %}
+</div></div>
+{% endfor %}
+</details>
+{% endif %}
+{% endfor %}
+{% if rows %}
+<script>
+const selectedIds=new Set({{rows|selectattr('status','in',['ready','retry'])|map(attribute='target')|select|unique|list|tojson}});
+document.addEventListener('submit',async event=>{
+  const form=event.target, panel=form.closest('.alternatives');
+  if(!panel) return;
+  event.preventDefault();
+  if(panel.hasAttribute('aria-busy')) return;
+  const status=panel.lastElementChild;
+  const pick=form.classList.contains('option');
+  panel.setAttribute('aria-busy','true');
+  status.textContent=pick?'Сохраняем выбор…':'Ищем в Яндекс Музыке…';
+  try{
+    const response=await fetch(form.action,{method:'POST',body:new FormData(form)});
+    if(response.redirected) return location.reload();
+    if(!response.ok) throw new Error();
+    if(pick){
+      const {selected}=await response.json();
+      const transfer=document.getElementById('transfer');
+      if(transfer){
+        selectedIds.add(form.elements.choice.value);
+        document.getElementById('selected').textContent=selectedIds.size;
+        transfer.hidden=false;
+      }
+      const link=document.createElement('a');
+      link.href='/sync?rid='+form.elements.rid.value;
+      link.textContent='В плане · '+selected+' → Открыть план';
+      panel.replaceChildren(link);
+      if(panel.previousElementSibling?.classList.contains('meta')) panel.previousElementSibling.remove();
+      const row=panel.closest('[data-song]');
+      let ready=document.querySelector('[data-category="ready"]');
+      if(!ready){
+        ready=document.createElement('details');
+        ready.className='group';
+        ready.dataset.category='ready';
+        ready.innerHTML='<summary><span>0</span>Найдено</summary>';
+        row.closest('.group').before(ready);
+      }
+      ready.querySelector('summary').after(row);
+      document.getElementById('find').dispatchEvent(new Event('input'));
+      const notice=document.getElementById('picked');
+      notice.hidden=false;
+      notice.textContent='В плане · '+selected+' → Открыть план';
+      notice.href=link.href;
+    }else{
+      panel.innerHTML=await response.text()+'<div role="status"></div>';
+    }
+  }catch{
+    status.textContent='Не удалось выполнить запрос. Попробуйте ещё раз.';
+  }finally{panel.removeAttribute('aria-busy')}
+});
+document.getElementById('find').oninput = function(){
+  const q=this.value.trim().toLocaleLowerCase();
+  let total=0;
+  document.querySelectorAll('.group').forEach(group=>{
+    let count=0;
+    for(const row of group.querySelectorAll('[data-song]')){
+      row.hidden=!row.dataset.song.toLocaleLowerCase().includes(q);
+      if(!row.hidden) count++;
+    }
+    group.hidden=!count;
+    group.querySelector('summary span').textContent=count;
+    if(q && count) group.open=true;
+    total+=count;
+  });
+  document.getElementById('empty').hidden=!!total;
+};
+</script>
+<a id="picked" role="status" hidden></a>
+{% endif %}
+{% if editable and run.phase=='plan' and selected %}
+<a href="#transfer">К добавлению лайков ↑</a>
+{% endif %}
+</section>{% endif %}
+{% if history|length > 1 or (history and not active) %}<h2>История</h2>{% for r in history %}<div class="row history"><a href="/sync?rid={{r.id}}">{{ names[r.phase] }} →</a><time>{{r.created.strftime('%d.%m.%Y %H:%M')}} UTC</time></div>{% endfor %}
+{% endif %}
+{% endblock %}

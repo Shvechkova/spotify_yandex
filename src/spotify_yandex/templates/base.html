@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Перенос лайков{% endblock %} · Пульс</title>
+<style>{% include 'style.css' %}</style>
+</head><body style="margin:0;background:#100e16">
+{% set viewer = request.state.viewer if request is defined and request.state.viewer is defined else none %}
+{% block view %}
+<div class="deck">
+<header>
+<a class="brand" href="/"><svg width="35" height="28" viewBox="0 0 40 30" aria-hidden="true"><path fill="currentColor" d="M0 15Q4 3 8 15T16 15T24 15T32 15T40 15" fill-rule="evenodd" style="fill:none;stroke:currentColor;stroke-width:6"/></svg>Пульс</a>
+{% if viewer %}
+<a class="identity" href="/connections"><span aria-hidden="true">●</span> Spotify · {{viewer.spotify or 'Отключён'}}</a>
+<nav aria-label="Меню">
+{% for path, text in [('/', 'Главная'),('/sync','Перенос'),('/connections','Аккаунты')] %}
+<a href="{{path}}" {% if request.url.path==path or (path!="/" and request.url.path.startswith(path+"/")) %}aria-current="page"{% endif %}>{{text}}</a>
+{% endfor %}
+</nav>
+{% else %}<span class="route">Spotify <b>→</b> Яндекс Музыка</span>{% endif %}
+</header>
+<main>{% block content %}{% endblock %}</main>
+<footer><span>Пульс</span><span>Только добавляем лайки</span></footer>
+</div>
+{% endblock %}
+</body></html>
