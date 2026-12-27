@@ -9,6 +9,10 @@
 {% if viewer %}
 <a class="cta" href="{{ '/sync' if viewer.linked else '/connections' }}">{{ 'Перейти к переносу' if viewer.linked else 'Подключить аккаунты' }} →</a>
 {% else %}
+<div class="invite">
+  <strong>Бесплатно · по приглашению</strong>
+  <span>Spotify разрешает владельцу проекта пригласить до пяти человек. Для входа выбери приглашённый аккаунт.</span>
+</div>
 <a class="cta" href="/login"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="currentColor"/><path d="M5 8Q12 6 19 9M6 12Q12 10 18 13M7 16Q12 14 17 17" fill="none" stroke="var(--hot)" stroke-width="1.7" stroke-linecap="round"/></svg> Войти через Spotify <span aria-hidden="true">↗</span></a>
 {% endif %}
 </div>

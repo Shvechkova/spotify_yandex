@@ -20,13 +20,15 @@ from spotify_yandex.deps import (
 )
 from spotify_yandex.login import UnknownState, complete_login, start_login
 from spotify_yandex.models import Account
-from spotify_yandex.source.port import AccessDenied, Source, SourceUnavailable
+from spotify_yandex.source.port import AccessDenied, AccountRestricted, Source, SourceUnavailable
 
 router = APIRouter()
 
 # Что показать человеку, когда вход не состоялся. Формулировки разные:
 # отказ на экране согласия — это не поломка, и говорить о нём надо иначе.
 ОБЪЯСНЕНИЯ = {
+    "restricted": "Spotify не разрешил доступ к этому аккаунту. Проверь, что вошёл "
+    "через приглашённый аккаунт. Если всё верно, попроси владельца Пульса проверить список доступа.",
     "denied": "Вход не состоялся: вы отклонили запрос на экране Spotify. "
     "Без этого доступа сервису нечего переносить.",
     "expired": "Вход не состоялся: страница согласия была открыта слишком давно. "
@@ -83,6 +85,8 @@ def callback(
         account = complete_login(db, source, settings, secret_box, state, code)
     except UnknownState:
         return RedirectResponse("/?reason=expired", status_code=303)
+    except AccountRestricted:
+        return RedirectResponse("/?reason=restricted", status_code=303)
     except AccessDenied:
         return RedirectResponse("/?reason=denied", status_code=303)
     except SourceUnavailable:

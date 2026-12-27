@@ -23,8 +23,8 @@ import httpx
 from spotify_yandex.credentials import AppCredentials
 from spotify_yandex.crypto import Secret
 from spotify_yandex.source.port import (
-    AccessDenied,
     AccessExpired,
+    AccountRestricted,
     AuthorizationRequest,
     GrantedAccess,
     SourceUnavailable,
@@ -133,7 +133,7 @@ class SpotifySource:
         if ответ.status_code == 401:
             raise AccessExpired("доступ не принят источником")
         if ответ.status_code == 403:
-            raise AccessDenied("источник не пустил этот аккаунт в приложение")
+            raise AccountRestricted("источник не пустил этот аккаунт в приложение")
         if ответ.status_code >= 400:
             raise SourceUnavailable(f"источник ответил {ответ.status_code}")
 

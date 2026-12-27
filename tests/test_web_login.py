@@ -105,6 +105,22 @@ def test_до_входа_корень_показывает_страницу_вх
 
     assert ответ.status_code == 200
     assert "Войти через Spotify" in ответ.text
+    assert "Бесплатно · по приглашению" in ответ.text
+
+
+def test_spotify_restricts_profile(client, db, подставной_источник, monkeypatch):
+    from spotify_yandex.source.port import AccountRestricted
+
+    def restricted(*args, **kwargs):
+        raise AccountRestricted()
+
+    monkeypatch.setattr(подставной_источник, "exchange", restricted)
+    state = начать_вход(client)
+    response = client.get("/login/callback", params={"state": state, "code": "code"})
+    assert response.headers["location"] == "/?reason=restricted"
+    page = client.get(response.headers["location"]).text
+    assert "приглашённый аккаунт" in page and "отклонили запрос" not in page
+    assert db.scalar(select(Account)) is None
 
 
 def test_выход_очищает_сессию(client):

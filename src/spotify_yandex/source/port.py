@@ -48,6 +48,10 @@ class AccessDenied(Exception):
     """Человек отказал на экране согласия."""
 
 
+class AccountRestricted(AccessDenied):
+    """Сервис запретил приложению доступ к профилю."""
+
+
 class AccessExpired(Exception):
     """Доступ больше не действует: истёк или отозван."""
 
